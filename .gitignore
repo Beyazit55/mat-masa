@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+kalibrasyon.npz
+modeller/
+kartlar/sayfa_*.png
+oturumlar/
+.venv/

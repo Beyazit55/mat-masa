@@ -1,0 +1,22 @@
+﻿Bölüm,Parça,Özellik / not,Adet,Birim fiyat (TL),Fiyat,Durum,Kaynak
+Projeksiyon,Projektör (ekonomik),"Torima HY260 Pro: 200 ANSI lümen, HDMI. 1/4"" vida yuvasını satıcıya sorun",1,3186.22,Kaynaklı,Alınacak,https://www.cimri.com/projeksiyon-mini
+Projeksiyon,Projektör (güçlü seçenek),"BenQ GV30: 300 ANSI, 720p, atım oranı 1,2, 1,6 kg. TR fiyatı bulunamadı (Fransa 549,90 €)",0,,Araştırılacak,Seçenek,https://www.ldlc.com/en/product/PB00462645.html
+Kamera,Webcam / USB kamera,Mevcut,1,0,Kaynaklı,Var,
+Kol,"20x20 sigma profil, 60 cm",Dikey direk; kesimli alın,1,319,Tahmini,Alınacak,https://www.cimri.com/sigma-profil-fiyat
+Kol,"20x20 sigma profil, 40 cm",Yatay kol,1,319,Tahmini,Alınacak,https://www.cimri.com/sigma-profil-fiyat
+Kol,"M5 T somun, 20 serisi",Yedekli,16,7.3,Kaynaklı,Alınacak,https://robotistan.com/20-series-m5-t-nut
+Kol,M5x10 imbus cıvata,10-12 mm,16,5,Tahmini,Alınacak,
+Kol,"1/4""-20 cıvata, 12 mm",Kamera ve projektör,2,30,Tahmini,Alınacak,
+Kol,"İşkence (C tipi, 10 cm)",Tabanı masaya sıkıştırır,1,250,Tahmini,Alınacak,
+Bağlantı,"HDMI kablo, 1,5-2 m",,1,150,Tahmini,Kontrol et,
+3D baskı,"PETG filament, 1 kg",Parçalar ~250 g,1,700,Tahmini,Kontrol et,
+IR kalem,"IR LED, 850 nm, 5 mm",Yedekli,5,5,Tahmini,Alınacak,
+IR kalem,"Yeşil LED, 5 mm",Yedek plan,5,2,Tahmini,Alınacak,
+IR kalem,Direnç 120 Ω ve 150 Ω,,6,1,Tahmini,Alınacak,
+IR kalem,12x12 mm tact buton,Yedekli,3,4.76,Kaynaklı,Alınacak,https://www.direnc.net/12x12-tact-switch
+IR kalem,Eski USB kablosu,,1,0,Kaynaklı,Var,
+IR kalem,Makaron ve sıcak silikon,,1,100,Tahmini,Kontrol et,
+Kartlar,Mat kâğıt ve mukavva,,1,100,Tahmini,Kontrol et,
+Ses,Mini masa hoparlörü,,1,300,Tahmini,Kontrol et,
+Profil,Titreşim motoru (onay pedi),4. hafta,1,50,Tahmini,Alınacak,
+İşlem,"Raspberry Pi 5, 4 GB",İsteğe bağlı,0,3816.5,Kaynaklı,Seçenek,https://www.robotistan.com/raspberry-pi-5-4gb

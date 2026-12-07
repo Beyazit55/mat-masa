@@ -1,0 +1,47 @@
+"""Mat-Masa ortak ayarları.
+
+Tüm modüller sabitleri buradan okur. Kamera, projektör veya kart düzeni
+değişirse yalnızca bu dosya düzenlenir.
+"""
+import cv2
+
+# --- ArUco ---------------------------------------------------------------
+# 4x4 bitlik işaretler küçük basıldığında bile kolay okunur.
+# 100'lük sözlük: 0-39 rakam kartları, 40-95 ileride eklenecek parçalar
+# (onluk çubuğu, kesir parçası, geometrik blok), 96-99 kalibrasyon.
+SOZLUK_TURU = cv2.aruco.DICT_4X4_100
+
+# Her rakamdan 4 kopya basılır; masada aynı rakam birden çok kez
+# bulunabilsin diye her fiziksel kartın kimliği farklıdır.
+#   kimlik = kopya * 10 + rakam   (kopya 0..3)
+RAKAM_KOPYA_SAYISI = 4
+
+# Kalibrasyon işaretleri projektörden yansıtılır, basılmaz.
+# Sıra: sol-üst, sağ-üst, sağ-alt, sol-alt.
+KALIBRASYON_IDLERI = (96, 97, 98, 99)
+
+# --- Görüntü boyutları --------------------------------------------------
+KAMERA_GENISLIK, KAMERA_YUKSEKLIK = 1280, 720
+PROJEKTOR_GENISLIK, PROJEKTOR_YUKSEKLIK = 1280, 720
+
+# --- Takip ----------------------------------------------------------------
+# Bir kart bu kadar kare görünmezse masadan kaldırılmış sayılır.
+# Elin kartı kısa süre örtmesi titremeye yol açmasın diye > 1.
+KAYIP_KARE_SINIRI = 6
+# Köşe konumlarının yumuşatılması (0 = yumuşatma yok, 0.9 = çok yavaş).
+YUMUSATMA = 0.5
+# Kart bu kadar pikselden fazla sıçrarsa yumuşatma yapılmaz, yeni konuma atlanır.
+SICRAMA_ESIGI = 40.0
+
+KALIBRASYON_DOSYASI = "kalibrasyon.npz"
+
+
+def sozluk():
+    return cv2.aruco.getPredefinedDictionary(SOZLUK_TURU)
+
+
+def kart_tanimi(kimlik):
+    """Kimliğe karşılık gelen (tür, değer) çiftini döndürür; tanımsızsa None."""
+    if 0 <= kimlik < RAKAM_KOPYA_SAYISI * 10:
+        return ("rakam", kimlik % 10)
+    return None
