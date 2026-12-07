@@ -30,6 +30,20 @@ pip install -r requirements.txt
 Parmak takibi isteğe bağlıdır: `pip install mediapipe`. El modeli (8 MB) ilk
 çalıştırmada `modeller/` klasörüne indirilir.
 
+## Web prototipi
+
+`web/index.html` tarayıcıda çalışan bir prototiptir: kamera, fotoğraf veya
+sürüklenebilir sanal masa ile eldeli toplama görevini, ipucu düzeylerini,
+erişilebilirlik profillerini (sesli yönerge dahil) ve oturum kaydını gösterir.
+Kamera için sayfa bir sunucudan açılmalıdır:
+
+```
+python -m http.server 8000
+```
+
+ardından tarayıcıda `http://localhost:8000/web/`. Depo GitHub Pages'te
+yayınlanırsa `https://<kullanıcı>.github.io/mat-masa/web/` adresinden de çalışır.
+
 ## Hızlı başlangıç: hiçbir donanım olmadan
 
 ```

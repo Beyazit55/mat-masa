@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mat-Masa Prototipi</title>
+<meta name="claude:search" content="Mat-Masa web prototipi: masaya dizilen ArUco etiketli rakam kartlarını kamera, fotoğraf veya sürüklenebilir sanal masa üzerinden tanır ve eldeli toplamayı basamak basamak ışıkla yönlendirir. Koyu bir masa sahnesi üzerinde sarı odak ışığı, sayma noktaları ve elde animasyonu; yanında görev paneli, ipucu düzeyi göstergesi, erişilebilirlik profilleri ve oturum kaydı bulunur. Artırılmış gerçeklik matematik masası, diskalkuli destek aracı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday learning tool, calm and clear, built for a child and a teacher side by side
+   IDEA an overhead projector's light falling on a dark desk, a white sheet and printed number cards
+   PICTURE the desk itself: cards, projected focus band, counting dots and the carry arc, large
+   COLOUR desk charcoal, paper white, projector yellow #ffc93c, counter coral #ff6f59, correct green #2fb383
+   TYPE Lexend (made for reading ease) for everything
+   LAYOUT laptop: desk 2/3 left, task panel 1/3 right; phone: title, desk, task, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161c);--ink:light-dark(#141b22,#e9eef2);--soft:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7ea,#26303a);--panel:light-dark(#f5f7f8,#18202a);--sari:#ffc93c;--mercan:#ff6f59;--yesil:#2fb383;--masa:#232c36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.ust{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding:20px max(4vw,16px) 14px}
+.ust h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.ust p{margin:4px 0 0;color:var(--soft)}
+.sekmeler{display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);padding:5px;border-radius:14px}
+.sekmeler button{border:0;background:transparent;font-weight:500}
+.sekmeler button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="ust">
+  <div>
+    <h1>Mat-Masa</h1>
+    <p>Eldeli toplama, ışıkla basamak basamak</p>
+  </div>
+  <div class="sekmeler" role="tablist" aria-label="Girdi kaynağı">
+    <button role="tab" id="sk-sanal" data-mod="sanal" aria-selected="true">Sanal masa</button>
+    <button role="tab" id="sk-kamera" data-mod="kamera" aria-selected="false">Kamera</button>
+    <button role="tab" id="sk-foto" data-mod="foto" aria-selected="false">Fotoğraf</button>
+  </div>
+</header>
+
+<style>
+.ana{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:20px;padding:0 max(4vw,16px) 28px;align-items:start}
+.sahne{position:relative;background:var(--masa);border-radius:18px;overflow:hidden;aspect-ratio:16/10;touch-action:none}
+.sahne canvas{position:absolute;inset:0;width:100%;height:100%}
+.sahne video{display:none}
+.bilgi{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--soft);font-size:14px;margin:8px 2px 0}
+.bilgi b{color:var(--ink);font-weight:500}
+.kontrol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.kontrol[hidden]{display:none}
+.palet button{width:48px;padding:0;font-weight:700;font-size:20px}
+.uyari{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--mercan) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--mercan) 45%,var(--bg))}
+.uyari[hidden]{display:none}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;max-width:100%}
+@media(max-width:860px){.ana{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="ana">
+  <section aria-label="Masa">
+    <div class="sahne" id="sahne">
+      <video id="video" playsinline muted></video>
+      <canvas id="tuval" width="1120" height="700" aria-label="Masa görüntüsü ve yansıtılan ipuçları"></canvas>
+    </div>
+    <div class="bilgi" aria-live="polite">
+      <span>Kaynak: <b id="b-kaynak">Sanal masa</b></span>
+      <span>Masadaki kart: <b id="b-kart">0</b></span>
+      <span id="b-hiz-k">Tanıma: <b id="b-hiz">–</b></span>
+    </div>
+
+    <div class="kontrol palet" id="k-sanal">
+      <span style="color:var(--soft);font-size:14px;margin-right:4px">Kart ekle:</span>
+      <button data-r="0">0</button><button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button><button data-r="4">4</button>
+      <button data-r="5">5</button><button data-r="6">6</button><button data-r="7">7</button><button data-r="8">8</button><button data-r="9">9</button>
+      <button id="ornek" style="width:auto;font-size:16px;font-weight:500">Örnek işlem</button>
+      <button id="temizle" style="width:auto;font-size:16px;font-weight:500">Masayı temizle</button>
+    </div>
+    <div class="kontrol" id="k-kamera" hidden>
+      <button id="kam-baslat">Kamerayı aç</button>
+      <select id="kam-sec" aria-label="Kamera seçimi"></select>
+      <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="ayna"> Görüntüyü aynala</label>
+    </div>
+    <div class="kontrol" id="k-foto" hidden>
+      <label for="foto-dosya">Masanın tepeden çekilmiş fotoğrafı:</label>
+      <input type="file" id="foto-dosya" accept="image/*">
+    </div>
+    <p class="uyari" id="uyari" hidden></p>
+  </section>
+
+  <style>
+  .panel{background:var(--panel);border-radius:18px;padding:18px 18px 20px}
+  .panel+.panel{margin-top:14px}
+  .panel h2{margin:0 0 4px;font-size:20px;line-height:1.2}
+  .panel h3{margin:0 0 10px;font-size:16px}
+  .yonerge{font-size:21px;line-height:1.35;margin:10px 0 14px;font-weight:500;min-height:3.9em}
+  body.buyuk .yonerge{font-size:28px}
+  .duzey{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+  .duzey .seg{display:flex;gap:4px}
+  .duzey .seg i{width:28px;height:10px;border-radius:5px;background:var(--line)}
+  .duzey .seg i.on{background:var(--sari)}
+  .adimlar{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+  .adimlar li{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;white-space:nowrap}
+  .adimlar li.simdi{border-color:var(--sari);background:color-mix(in srgb,var(--sari) 22%,transparent);font-weight:500}
+  .adimlar li.tamam{border-color:var(--yesil);color:var(--yesil)}
+  .dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+  .anahtar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--line)}
+  .anahtar:first-of-type{border-top:0}
+  .anahtar small{display:block;color:var(--soft);font-size:13px}
+  .anahtar input{width:22px;height:22px;accent-color:#d99a00;flex:none}
+  .kayit{max-height:220px;overflow:auto;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--soft);font-weight:500}
+  td.s{text-align:right;font-variant-numeric:tabular-nums}
+  .bos{color:var(--soft);font-size:14px;margin:8px 0 0}
+  </style>
+  <aside aria-label="Görev ve ayarlar">
+    <div class="panel">
+      <h2>Görev 1 · Eldeli toplama</h2>
+      <p class="yonerge" id="yonerge" aria-live="polite"></p>
+      <div class="duzey">
+        <span>İpucu düzeyi</span>
+        <span class="seg" id="duzey-seg"><i></i><i></i><i></i></span>
+        <b id="duzey-ad" style="color:var(--ink);font-weight:500"></b>
+      </div>
+      <ul class="adimlar" id="adimlar"></ul>
+      <div class="dugmeler">
+        <button id="oku">Yönergeyi sesli oku</button>
+        <button id="yeniden">Görevi yeniden başlat</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Erişilebilirlik profilleri</h3>
+      <label class="anahtar"><span>Odak ışığı<small>Yalnız sıradaki basamak aydınlanır</small></span><input type="checkbox" id="p-odak" checked></label>
+      <label class="anahtar"><span>Yüksek kontrast<small>Siyah zemin, kalın sarı çizgi</small></span><input type="checkbox" id="p-kontrast"></label>
+      <label class="anahtar"><span>Büyük yönerge<small>Görsel yönerge yazısı büyür</small></span><input type="checkbox" id="p-buyuk"></label>
+      <label class="anahtar"><span>Sesli yönerge<small>Her yeni adım Türkçe okunur</small></span><input type="checkbox" id="p-ses"></label>
+      <label class="anahtar"><span>Azalan destek<small>3 doğru adımda ipucu bir kademe azalır</small></span><input type="checkbox" id="p-azalan" checked></label>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h3 style="margin:0">Oturum kaydı</h3>
+        <button id="kopyala">CSV kopyala</button>
+      </div>
+      <div class="kayit">
+        <table>
+          <thead><tr><th>Saat</th><th>Olay</th><th>Basamak</th><th>İpucu</th><th class="s">Süre</th></tr></thead>
+          <tbody id="kayit"></tbody>
+        </table>
+      </div>
+      <p class="bos" id="kayit-bos">Henüz adım yok.</p>
+    </div>
+  </aside>
+</main>
+
+<style>
+.alt{padding:22px max(4vw,16px) 36px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 32px}
+.alt h3{color:var(--ink);font-size:16px;margin:0 0 6px}
+.alt p,.alt ol{margin:0}
+.alt code{background:var(--panel);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+</style>
+<footer class="alt">
+  <div>
+    <h3>Kamera modunu çalıştırmak</h3>
+    <p>Claude içinde açılan sayfalar kameraya erişemez. Kamera için bu dosyayı (<code>web/index.html</code>) bilgisayarınızda açın: proje klasöründe <code>python -m http.server 8000</code> çalıştırıp tarayıcıda <code>localhost:8000/web/</code> adresine gidin. Depo GitHub Pages'te yayınlanırsa oradan da çalışır.</p>
+  </div>
+  <div>
+    <h3>Kartlar</h3>
+    <p>Basılı kartlar <code>kartlar/kartlar.pdf</code> dosyasındadır (4x4 ArUco, kimlik 0–39; rakam = kimlik mod 10). Sanal masadaki kartlar aynı desenleri taşır. İlk iki satır toplanacak sayılar, üçüncü satır sonuçtur.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/js-aruco2@2.0.0/src/cv.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-aruco2@2.0.0/src/aruco.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-aruco2@2.0.0/src/dictionaries/aruco_4x4_1000.js"></script>
+<script>
+{
+const W = 1120, H = 700;
+const tuval = document.getElementById('tuval'), cx = tuval.getContext('2d');
+const video = document.getElementById('video');
+const $ = id => document.getElementById(id);
+const BASAMAK = ['birler', 'onlar', 'yüzler', 'binler'];
+const DUZEY_AD = ['destek yok', 'odak', 'ipucu', 'tam destek'];
+const kucuk = document.createElement('canvas'), kcx = kucuk.getContext('2d', {willReadFrequently: true});
+
+let detektor = null, sozluk = null;
+try {
+  detektor = new AR.Detector({dictionaryName: 'ARUCO_4X4_1000', maxHammingDistance: 1});
+  sozluk = new AR.Dictionary('ARUCO_4X4_1000');
+} catch (e) { detektor = null; }
+
+/* ---------- durum ---------- */
+let mod = 'sanal', akis = null, fotoImg = null, fotoDonusum = null;
+let sanal = [];            // {id, x, y} sanal kart merkezleri
+let izler = new Map();     // kimlik -> {k: köşeler, kayip}
+let surukle = null;
+const P = {odak: true, kontrast: false, buyuk: false, ses: false, azalan: true};
+const G = {faz: 'bekle', a: null, b: null, sabit: 0, aday: '', sutun: [], c: 0, n: 0, top: 0, elde: 0,
+  hata: 0, seri: 0, duzey: 3, son: '', sabitSonuc: 0, adimT: 0, tamamT: 0, tamamKart: null, ipucuGoster: false};
+const kayit = [];
+
+/* ---------- kart çizimi ---------- */
+const KS = 56; // sanal kartta işaret kenarı (px)
+function kartCiz(x, y, id, golge) {
+  const w = KS + 22, h = KS + 52;
+  cx.save();
+  if (golge) { cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 14; cx.shadowOffsetY = 6; }
+  cx.fillStyle = '#fbfbf8';
+  yuvarlak(x - w / 2, y - KS / 2 - 11, w, h, 8); cx.fill();
+  cx.restore();
+  const x0 = x - KS / 2, y0 = y - KS / 2, h6 = KS / 6;
+  cx.fillStyle = '#111'; cx.fillRect(x0, y0, KS, KS);
+  const bit = sozluk ? sozluk.codeList[id] : '';
+  cx.fillStyle = '#fbfbf8';
+  for (let i = 0; i < 16; i++) if (bit[i] === '1') cx.fillRect(x0 + h6 * (1 + i % 4), y0 + h6 * (1 + (i / 4 | 0)), h6 + .5, h6 + .5);
+  cx.fillStyle = '#111'; cx.font = '700 28px Lexend, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(String(id % 10), x, y + KS / 2 + 20);
+}
+function yuvarlak(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+function sanalKoseler(k) { const h = KS / 2; return [{x: k.x - h, y: k.y - h}, {x: k.x + h, y: k.y - h}, {x: k.x + h, y: k.y + h}, {x: k.x - h, y: k.y + h}]; }
+
+/* ---------- algılama ---------- */
+let hizOrt = 0;
+function algila(kaynak, sw, sh, don) {
+  if (!detektor) return [];
+  const s = Math.min(1, 720 / sw);
+  kucuk.width = Math.round(sw * s); kucuk.height = Math.round(sh * s);
+  kcx.drawImage(kaynak, 0, 0, kucuk.width, kucuk.height);
+  const t0 = performance.now();
+  const im = kcx.getImageData(0, 0, kucuk.width, kucuk.height);
+  const bulunan = detektor.detect(im);
+  hizOrt = hizOrt * .9 + (performance.now() - t0) * .1;
+  return bulunan.filter(m => m.id < 40).map(m => ({id: m.id, k: m.corners.map(p => ({x: don.x + p.x / s * don.s, y: don.y + p.y / s * don.s}))}));
+}
+function sigdir(sw, sh) { const s = Math.min(W / sw, H / sh); return {s, x: (W - sw * s) / 2, y: (H - sh * s) / 2}; }
+
+function izleriGuncelle(liste) {
+  const gorulen = new Set();
+  for (const m of liste) {
+    const iz = izler.get(m.id);
+    if (iz) { iz.k = iz.k.map((p, i) => ({x: p.x * .5 + m.k[i].x * .5, y: p.y * .5 + m.k[i].y * .5})); iz.kayip = 0; }
+    else izler.set(m.id, {k: m.k, kayip: 0});
+    gorulen.add(m.id);
+  }
+  for (const [id, iz] of izler) if (!gorulen.has(id) && ++iz.kayip > 6) izler.delete(id);
+}
+function kartlar() {
+  return [...izler].map(([id, iz]) => {
+    const m = {x: 0, y: 0}; iz.k.forEach(p => { m.x += p.x / 4; m.y += p.y / 4; });
+    const kenar = Math.hypot(iz.k[1].x - iz.k[0].x, iz.k[1].y - iz.k[0].y);
+    return {id, d: id % 10, m, k: iz.k, kenar};
+  });
+}
+function satirlar(ks) {
+  const s = [...ks].sort((a, b) => a.m.y - b.m.y), out = [];
+  for (const k of s) {
+    const son = out[out.length - 1];
+    if (son && Math.abs(k.m.y - son[son.length - 1].m.y) < k.kenar * .6) son.push(k); else out.push([k]);
+  }
+  return out.map(r => r.sort((a, b) => a.m.x - b.m.x));
+}
+const sayi = r => Number(r.map(k => k.d).join(''));
+
+/* ---------- görev motoru ---------- */
+function yonergeKur(m) {
+  if ($('yonerge').textContent === m) return;
+  $('yonerge').textContent = m;
+  if (P.ses) konus(m);
+}
+function konus(m) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m); u.lang = 'tr-TR'; u.rate = .95; speechSynthesis.speak(u); } catch (e) {}
+}
+function kaydet(olay, basamak) {
+  const simdi = new Date(), sure = G.adimT ? ((performance.now() - G.adimT) / 1000).toFixed(1) : '';
+  kayit.push({saat: simdi.toTimeString().slice(0, 8), olay, basamak, duzey: G.duzey, sure});
+  const tr = document.createElement('tr');
+  [kayit.at(-1).saat, olay, basamak, String(G.duzey), sure ? sure + ' sn' : ''].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 4) td.className = 's'; tr.appendChild(td); });
+  $('kayit').prepend(tr); $('kayit-bos').hidden = true;
+}
+function hane(x, c) { return Math.floor(x / 10 ** c) % 10; }
+
+function gorevGuncelle(ks) {
+  const rs = satirlar(ks);
+  if (G.faz === 'bekle' || G.faz === 'bitti') {
+    if (rs.length >= 2) {
+      const aday = sayi(rs[0]) + '+' + sayi(rs[1]);
+      G.sabit = aday === G.aday ? G.sabit + 1 : 0; G.aday = aday;
+      if (G.faz === 'bekle' && G.sabit > 18) baslat(rs);
+      if (G.faz === 'bitti' && G.sabit > 18 && aday !== G.a + '+' + G.b) baslat(rs);
+    } else G.sabit = 0;
+    if (G.faz === 'bekle') yonergeKur(rs.length === 0 ? 'Toplanacak iki sayıyı kartlarla alt alta dizin.' : 'İkinci sayıyı da birinci sayının altına dizin.');
+    return rs;
+  }
+  // çalışırken sayılar değiştiyse yeniden başla
+  if (rs.length >= 2) {
+    const aday = sayi(rs[0]) + '+' + sayi(rs[1]);
+    if (aday !== G.a + '+' + G.b) { G.sabit = aday === G.aday ? G.sabit + 1 : 0; G.aday = aday; if (G.sabit > 25) { baslat(rs); return rs; } }
+  }
+  sutunlariYenile(rs);
+  const beklenen = G.c < G.n ? (hane(G.a, G.c) + hane(G.b, G.c) + G.elde) % 10 : G.elde;
+  const toplam = G.c < G.n ? hane(G.a, G.c) + hane(G.b, G.c) + G.elde : G.elde;
+  // sonuç satırındaki kart (ikinci satırın altında, bu sütunda)
+  const alt = rs[1] ? Math.max(...rs[1].map(k => k.m.y)) : 0, kenar = rs[0] ? rs[0][0].kenar : 50;
+  const aday = ks.find(k => k.m.y > alt + kenar * .8 && Math.abs(k.m.x - G.sutun[G.c]) < kenar * .75);
+  const anahtar = aday ? aday.id + ':' + aday.d : '';
+  G.sabitSonuc = anahtar && anahtar === G.son ? G.sabitSonuc + 1 : 0;
+  if (anahtar !== G.son) { G.son = anahtar; G.degerlendirildi = false; }
+  if (aday && G.sabitSonuc > 10 && !G.degerlendirildi) {
+    G.degerlendirildi = true;
+    if (aday.d === beklenen) {
+      kaydet('doğru', BASAMAK[G.c]);
+      if (G.hata === 0) G.seri++; else G.seri = 0;
+      if (P.azalan && G.seri >= 3 && G.duzey > 0) { G.duzey--; G.seri = 0; kaydet('ipucu azaldı', '–'); }
+      G.tamamKart = {x: aday.m.x, y: aday.m.y, t: performance.now()};
+      G.elde = Math.floor(toplam / 10); G.c++; G.hata = 0; G.ipucuGoster = false; G.adimT = performance.now();
+      if (G.c >= G.top) { G.faz = 'bitti'; kaydet('işlem tamam', '–'); }
+    } else {
+      G.hata++; G.ipucuGoster = true; kaydet('yeniden dene (' + aday.d + ')', BASAMAK[G.c]);
+      if (G.hata >= 2 && G.duzey < 3) { G.duzey++; G.seri = 0; kaydet('ipucu arttı', '–'); }
+    }
+  }
+  yonergeYaz(toplam, beklenen, aday);
+  return rs;
+}
+function baslat(rs) {
+  G.a = sayi(rs[0]); G.b = sayi(rs[1]); G.c = 0; G.elde = 0; G.hata = 0; G.son = ''; G.faz = 'calis';
+  G.n = Math.max(String(G.a).length, String(G.b).length);
+  G.top = G.n + (String(G.a + G.b).length > G.n ? 1 : 0);
+  G.adimT = performance.now(); G.ipucuGoster = false;
+  sutunlariYenile(rs);
+  kaydet('başladı: ' + G.a + ' + ' + G.b, '–');
+}
+function sutunlariYenile(rs) {
+  const ust = rs.slice(0, 2), x = [];
+  let aralik = 0, say = 0;
+  for (const r of ust) for (let i = 1; i < r.length; i++) { aralik += r[i].m.x - r[i - 1].m.x; say++; }
+  const kenar = ust[0] ? ust[0][0].kenar : 50;
+  aralik = say ? aralik / say : kenar * 1.6;
+  for (let c = 0; c < 4; c++) {
+    const xs = ust.map(r => r[r.length - 1 - c]).filter(Boolean).map(k => k.m.x);
+    x[c] = xs.length ? xs.reduce((a, b) => a + b) / xs.length : (x[c - 1] ?? 0) - aralik;
+  }
+  G.sutun = x; G.aralik = aralik; G.kenar = kenar;
+  G.ustY = ust[0] ? Math.min(...ust[0].map(k => k.m.y)) : 0;
+  G.altY = ust[1] ? Math.max(...ust[1].map(k => k.m.y)) : 0;
+}
+function yonergeYaz(toplam, beklenen, aday) {
+  const ad = BASAMAK[G.c];
+  if (G.faz === 'bitti') { yonergeKur('Harika! ' + G.a + ' + ' + G.b + ' = ' + (G.a + G.b) + '. Yeni bir işlem için kartları değiştirin.'); return; }
+  if (G.c >= G.n) { yonergeKur('Elde kalan ' + G.elde + ' onluğu yeni basamağa yazın: sonucun en soluna ' + G.elde + ' kartı koyun.'); return; }
+  const da = hane(G.a, G.c), db = hane(G.b, G.c);
+  const ekle = G.elde ? ' ve eldeki ' + G.elde : '';
+  if (G.ipucuGoster || G.duzey === 3) {
+    const t = da + db + G.elde;
+    yonergeKur(t >= 10
+      ? ad[0].toUpperCase() + ad.slice(1) + ' basamağı: ' + da + ' + ' + db + ekle + ' = ' + t + '. On tanesi bir onluk olup sola geçer, ' + (t % 10) + ' kalır. Sonuca ' + (t % 10) + ' koyun.'
+      : ad[0].toUpperCase() + ad.slice(1) + ' basamağı: ' + da + ' + ' + db + ekle + ' = ' + t + '. Sonuç satırına ' + t + ' kartını koyun.');
+  } else if (G.duzey === 2) yonergeKur(ad[0].toUpperCase() + ad.slice(1) + ' basamağını topla: ' + da + ' + ' + db + ekle + '. Sonucu ışıklı kutuya koy.');
+  else if (G.duzey === 1) yonergeKur('Işıklı sütunu topla, sonucu altına koy.');
+  else yonergeKur('Sıradaki basamak.');
+}
+
+/* ---------- çizim ---------- */
+function sahneCiz(kaynakCiz) {
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.fillStyle = '#232c36'; cx.fillRect(0, 0, W, H);
+  kaynakCiz();
+  if (P.kontrast) { cx.fillStyle = 'rgba(0,0,0,.72)'; cx.fillRect(0, 0, W, H); }
+}
+function isik(a) { return P.kontrast ? 'rgba(255,230,0,' + a + ')' : 'rgba(255,201,60,' + a + ')'; }
+function ipucuCiz(ks, rs, t) {
+  const lw = P.kontrast ? 5 : 3;
+  for (const k of ks) {
+    cx.strokeStyle = isik(.85); cx.lineWidth = lw; cx.beginPath();
+    k.k.forEach((p, i) => { const q = {x: k.m.x + (p.x - k.m.x) * 1.3, y: k.m.y + (p.y - k.m.y) * 1.3}; i ? cx.lineTo(q.x, q.y) : cx.moveTo(q.x, q.y); });
+    cx.closePath(); cx.stroke();
+  }
+  const calis = G.faz === 'calis', kn = G.kenar, x = G.sutun[G.c], u = G.ustY - kn * 1.1, a = G.altY + kn * 2.1;
+  if (calis && P.odak && G.duzey >= 1) {
+    cx.fillStyle = 'rgba(12,16,22,.6)';
+    cx.fillRect(0, 0, x - kn * .9, H); cx.fillRect(x + kn * .9, 0, W, H);
+  }
+  // satır değerleri (yalnız ilk iki satır), karartmanın üstünde
+  cx.font = '700 30px Lexend, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+  rs.slice(0, 2).forEach((r, i) => {
+    const s = r[r.length - 1]; cx.fillStyle = P.kontrast ? '#fff' : '#ffc93c';
+    cx.fillText((i ? '+ ' : '  ') + sayi(r), s.m.x + s.kenar * 1.2, s.m.y);
+  });
+  if (!calis) return;
+  if (G.duzey >= 1) {
+    cx.strokeStyle = isik(.9); cx.lineWidth = lw; cx.setLineDash([10, 8]);
+    cx.strokeRect(x - kn * .85, u, kn * 1.7, a + kn * .9 - u); cx.setLineDash([]);
+    // hedef kutu
+    const nabiz = .55 + .35 * Math.sin(t / 260);
+    cx.fillStyle = isik(.18 * nabiz); cx.fillRect(x - kn * .6, a - kn * .6, kn * 1.2, kn * 1.2);
+    cx.strokeStyle = isik(nabiz); cx.strokeRect(x - kn * .6, a - kn * .6, kn * 1.2, kn * 1.2);
+    cx.fillStyle = isik(.9); cx.font = '700 34px Lexend, sans-serif'; cx.textAlign = 'center';
+    cx.fillText('?', x, a);
+  }
+  if (G.elde && G.duzey >= 1) {
+    cx.fillStyle = '#ff6f59'; cx.beginPath(); cx.arc(x, u - 22, 17, 0, 7); cx.fill();
+    cx.fillStyle = '#fff'; cx.font = '700 20px Lexend, sans-serif'; cx.textAlign = 'center'; cx.fillText('+' + G.elde, x, u - 21);
+  }
+  if (G.c < G.n && (G.duzey >= 2 || G.ipucuGoster)) {
+    const da = hane(G.a, G.c), db = hane(G.b, G.c), top = da + db + G.elde;
+    const nx = G.sutun[0] + kn * 4.4;  // satır değerlerinin sağında
+    noktaCiz(nx, G.ustY, da, '#ffc93c');
+    noktaCiz(nx, G.altY, db, '#ff6f59');
+    if (top >= 10 && (G.duzey >= 3 || G.ipucuGoster)) eldeOku(x, u, kn, t);
+    else if (top >= 10) { cx.strokeStyle = '#ff6f59'; cx.lineWidth = 4; ok(x, u - 4, x - G.aralik, u - 4, kn); }
+  }
+  if (G.tamamKart && t - G.tamamKart.t < 1200) {
+    cx.strokeStyle = '#2fb383'; cx.lineWidth = 8; cx.lineCap = 'round';
+    const {x: tx, y: ty} = G.tamamKart; cx.beginPath(); cx.moveTo(tx - 22, ty); cx.lineTo(tx - 6, ty + 16); cx.lineTo(tx + 24, ty - 18); cx.stroke(); cx.lineCap = 'butt';
+  }
+}
+function noktaCiz(x, y, n, renk) { // 10'luk çerçeve: 2 satır x 5
+  const r = 9, g = 24;
+  cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1.5;
+  cx.strokeRect(x - g * 2.5, y - g, g * 5, g * 2);
+  for (let i = 0; i < 10; i++) {
+    const px = x - g * 2 + (i % 5) * g, py = y - g / 2 + (i / 5 | 0) * g;
+    cx.beginPath(); cx.arc(px, py, r, 0, 7);
+    if (i < n) { cx.fillStyle = renk; cx.fill(); } else { cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.stroke(); }
+  }
+}
+function ok(x1, y1, x2, y2, kn) {
+  cx.beginPath(); cx.moveTo(x1, y1); cx.quadraticCurveTo((x1 + x2) / 2, y1 - kn * 1.1, x2, y2); cx.stroke();
+  cx.beginPath(); cx.moveTo(x2, y2); cx.lineTo(x2 + 12, y2 - 12); cx.moveTo(x2, y2); cx.lineTo(x2 + 15, y2 + 4); cx.stroke();
+}
+function eldeOku(x, u, kn, t) {
+  const p = (t % 1800) / 1800, x2 = x - G.aralik;
+  cx.strokeStyle = 'rgba(255,111,89,.55)'; cx.lineWidth = 4; ok(x, u - 4, x2, u - 4, kn);
+  const bx = (1 - p) ** 2 * x + 2 * (1 - p) * p * (x + x2) / 2 + p * p * x2;
+  const by = (1 - p) ** 2 * (u - 4) + 2 * (1 - p) * p * (u - 4 - kn * 1.1) + p * p * (u - 4);
+  cx.fillStyle = '#ff6f59'; cx.beginPath(); cx.arc(bx, by, 14, 0, 7); cx.fill();
+  cx.fillStyle = '#fff'; cx.font = '700 15px Lexend, sans-serif'; cx.textAlign = 'center'; cx.fillText('10', bx, by + 1);
+}
+
+/* ---------- döngü ---------- */
+function dongu(t) {
+  let liste = null;
+  if (mod === 'sanal') {
+    sahneCiz(() => {
+      cx.fillStyle = '#f4f2ec'; yuvarlak(40, 30, W - 80, H - 60, 6); cx.fill();
+      for (const k of sanal) if (k !== surukle?.k) kartCiz(k.x, k.y, k.id, true);
+      if (surukle) kartCiz(surukle.k.x, surukle.k.y, surukle.k.id, true);
+      if (surukle) { cx.fillStyle = 'rgba(255,111,89,.18)'; cx.fillRect(W - 150, H - 120, 110, 90); cx.fillStyle = '#c4412e'; cx.font = '500 16px Lexend'; cx.textAlign = 'center'; cx.fillText('Kaldır', W - 95, H - 75); }
+    });
+    liste = sanal.map(k => ({id: k.id, k: sanalKoseler(k)}));
+  } else if (mod === 'kamera' && akis && video.readyState >= 2) {
+    const d = sigdir(video.videoWidth, video.videoHeight), ayna = $('ayna').checked;
+    sahneCiz(() => {
+      cx.save(); if (ayna) { cx.translate(W, 0); cx.scale(-1, 1); }
+      cx.drawImage(video, d.x, d.y, video.videoWidth * d.s, video.videoHeight * d.s); cx.restore();
+    });
+    liste = algila(video, video.videoWidth, video.videoHeight, d);
+    if (ayna) liste.forEach(m => { m.k = m.k.map(p => ({x: W - p.x, y: p.y})); [m.k[0], m.k[1], m.k[2], m.k[3]] = [m.k[1], m.k[0], m.k[3], m.k[2]]; });
+  } else if (mod === 'foto' && fotoImg) {
+    sahneCiz(() => cx.drawImage(fotoImg, fotoDonusum.x, fotoDonusum.y, fotoImg.naturalWidth * fotoDonusum.s, fotoImg.naturalHeight * fotoDonusum.s));
+    liste = fotoListe;
+  } else {
+    sahneCiz(() => { cx.fillStyle = '#9aa6b1'; cx.font = '500 22px Lexend'; cx.textAlign = 'center'; cx.fillText(mod === 'kamera' ? 'Kamerayı açmak için düğmeye basın' : 'Bir fotoğraf seçin', W / 2, H / 2); });
+  }
+  if (liste) {
+    if (mod === 'sanal') { izler = new Map(liste.map(m => [m.id, {k: m.k, kayip: 0}])); } else izleriGuncelle(liste);
+    const ks = kartlar(), rs = gorevGuncelle(ks);
+    ipucuCiz(ks, rs, t);
+    $('b-kart').textContent = ks.length;
+  }
+  $('b-hiz').textContent = mod === 'sanal' ? 'gerekmiyor' : (hizOrt ? Math.round(hizOrt) + ' ms/kare' : '–');
+  paneliYaz();
+  requestAnimationFrame(dongu);
+}
+let fotoListe = [];
+function paneliYaz() {
+  const seg = $('duzey-seg').children;
+  for (let i = 0; i < 3; i++) seg[i].className = i < G.duzey ? 'on' : '';
+  $('duzey-ad').textContent = G.duzey + ' · ' + DUZEY_AD[G.duzey];
+  const n = G.faz === 'bekle' ? 0 : G.top, html = [];
+  for (let c = 0; c < n; c++) html.push('<li class="' + (c < G.c || G.faz === 'bitti' ? 'tamam' : c === G.c ? 'simdi' : '') + '">' + (c < G.c || G.faz === 'bitti' ? '✓ ' : '') + BASAMAK[c] + '</li>');
+  const yeni = html.join('') || '<li>Sayılar bekleniyor</li>';
+  if ($('adimlar').innerHTML !== yeni) $('adimlar').innerHTML = yeni;
+}
+
+/* ---------- sanal masa etkileşimi ---------- */
+function noktaAl(e) { const r = tuval.getBoundingClientRect(); return {x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height}; }
+tuval.addEventListener('pointerdown', e => {
+  if (mod !== 'sanal') return;
+  const p = noktaAl(e);
+  for (let i = sanal.length - 1; i >= 0; i--) {
+    const k = sanal[i];
+    if (Math.abs(p.x - k.x) < KS / 2 + 11 && p.y > k.y - KS / 2 - 11 && p.y < k.y + KS / 2 + 41) {
+      surukle = {k, dx: k.x - p.x, dy: k.y - p.y}; sanal.push(sanal.splice(i, 1)[0]); tuval.setPointerCapture(e.pointerId); return;
+    }
+  }
+});
+tuval.addEventListener('pointermove', e => { if (!surukle) return; const p = noktaAl(e); surukle.k.x = Math.max(60, Math.min(W - 60, p.x + surukle.dx)); surukle.k.y = Math.max(60, Math.min(H - 70, p.y + surukle.dy)); });
+tuval.addEventListener('pointerup', () => { if (surukle && surukle.k.x > W - 150 && surukle.k.y > H - 120) sanal.splice(sanal.indexOf(surukle.k), 1); surukle = null; });
+function bosKimlik(r) { for (let k = 0; k < 4; k++) if (!sanal.some(s => s.id === k * 10 + r)) return k * 10 + r; return null; }
+document.querySelectorAll('.palet [data-r]').forEach(b => b.addEventListener('click', () => {
+  const id = bosKimlik(+b.dataset.r);
+  if (id === null) { uyar('Her rakamdan en fazla 4 kart var (basılı kartlar gibi).'); return; }
+  const n = sanal.length; sanal.push({id, x: 160 + (n % 8) * 100, y: H - 110});
+}));
+function ornek() {
+  sanal = [{id: 4, x: 520, y: 150}, {id: 7, x: 620, y: 150}, {id: 3, x: 520, y: 290}, {id: 8, x: 620, y: 290},
+    {id: 5, x: 130, y: 590}, {id: 18, x: 230, y: 590}, {id: 1, x: 330, y: 590}];
+  G.faz = 'bekle'; G.sabit = 0; G.aday = '';
+}
+$('ornek').addEventListener('click', ornek);
+$('temizle').addEventListener('click', () => { sanal = []; G.faz = 'bekle'; });
+$('yeniden').addEventListener('click', () => { G.faz = 'bekle'; G.sabit = 0; G.aday = ''; G.duzey = 3; G.seri = 0; });
+$('oku').addEventListener('click', () => konus($('yonerge').textContent));
+
+/* ---------- mod, kamera, fotoğraf ---------- */
+function uyar(m) { $('uyari').textContent = m; $('uyari').hidden = !m; }
+function modSec(m) {
+  mod = m; izler = new Map(); G.faz = 'bekle'; G.sabit = 0; uyar('');
+  document.querySelectorAll('.sekmeler button').forEach(b => b.setAttribute('aria-selected', b.dataset.mod === m));
+  ['sanal', 'kamera', 'foto'].forEach(k => $('k-' + k).hidden = k !== m);
+  $('b-kaynak').textContent = {sanal: 'Sanal masa', kamera: 'Kamera', foto: 'Fotoğraf'}[m];
+  if (m !== 'sanal' && !detektor) uyar('Kart tanıma kütüphanesi yüklenemedi; internet bağlantısını kontrol edin. Sanal masa yine çalışır.');
+}
+document.querySelectorAll('.sekmeler button').forEach(b => b.addEventListener('click', () => modSec(b.dataset.mod)));
+async function kameraAc(deviceId) {
+  try {
+    if (akis) akis.getTracks().forEach(t => t.stop());
+    akis = await navigator.mediaDevices.getUserMedia({video: deviceId ? {deviceId: {exact: deviceId}, width: 1280, height: 720} : {width: 1280, height: 720}, audio: false});
+    video.srcObject = akis; await video.play(); uyar('');
+    const cihazlar = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const sec = $('kam-sec'), aktif = akis.getVideoTracks()[0].getSettings().deviceId;
+    sec.innerHTML = '';
+    cihazlar.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Kamera ' + (i + 1); o.selected = d.deviceId === aktif; sec.appendChild(o); });
+    $('kam-baslat').textContent = 'Kamerayı yeniden başlat';
+  } catch (e) {
+    akis = null;
+    uyar('Kamera açılamadı. Claude içinde açılan sayfalar kameraya erişemez; dosyayı bilgisayarınızda açın (sayfanın altındaki talimat). Bu arada Sanal masa veya Fotoğraf modunu kullanabilirsiniz.');
+  }
+}
+$('kam-baslat').addEventListener('click', () => kameraAc($('kam-sec').value || undefined));
+$('kam-sec').addEventListener('change', e => kameraAc(e.target.value));
+$('foto-dosya').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    fotoImg = img; fotoDonusum = sigdir(img.naturalWidth, img.naturalHeight);
+    fotoListe = algila(img, img.naturalWidth, img.naturalHeight, fotoDonusum);
+    izler = new Map(); G.faz = 'bekle'; G.sabit = 0;
+    uyar(fotoListe.length ? '' : 'Fotoğrafta kart bulunamadı. Kartların tamamen göründüğü, net ve tepeden çekilmiş bir fotoğraf deneyin.');
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+/* ---------- profiller, kayıt ---------- */
+[['p-odak', 'odak'], ['p-kontrast', 'kontrast'], ['p-buyuk', 'buyuk'], ['p-ses', 'ses'], ['p-azalan', 'azalan']].forEach(([id, k]) => {
+  $(id).addEventListener('change', e => { P[k] = e.target.checked; document.body.classList.toggle('buyuk', P.buyuk); if (k === 'ses' && P.ses) konus($('yonerge').textContent); });
+});
+$('kopyala').addEventListener('click', async () => {
+  const csv = 'saat,olay,basamak,ipucu_duzeyi,sure_sn\n' + kayit.map(r => [r.saat, '"' + r.olay + '"', r.basamak, r.duzey, r.sure].join(',')).join('\n');
+  try { await navigator.clipboard.writeText(csv); $('kopyala').textContent = 'Kopyalandı'; } catch (e) { $('kopyala').textContent = 'Kopyalanamadı'; }
+  setTimeout(() => $('kopyala').textContent = 'CSV kopyala', 1600);
+});
+
+ornek();
+requestAnimationFrame(dongu);
+}
+</script>
+</body>
+</html>
