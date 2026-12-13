@@ -128,6 +128,11 @@ python testler/test_hafta3.py     # görev motoru, azalan destek, üç görev
 - **IR kalem yapımı:** [docs/ir_kalem.md](docs/ir_kalem.md)
 - **Malzeme listesi:** [docs/malzeme_listesi.csv](docs/malzeme_listesi.csv)
 
+## Dokümanlar
+
+Proje dokümanı, TÜBİTAK 2204-A rapor taslağı, pilot test izin dosyası ve
+TİD çekim listesi [docs/](docs/README.md) klasöründedir.
+
 ## Dosyalar
 
 | Dosya | Katman | Görevi |
