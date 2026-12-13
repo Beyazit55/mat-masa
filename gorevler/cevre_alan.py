@@ -141,8 +141,9 @@ class CevreAlan(Gorev):
                            for s in np.linspace(0, a, 30)]
                     if len(yay) > 1:
                         ciz.append(Cizim("cizgi", "vurgu", noktalar=yay, kalinlik=6))
-                birim = "cm" if self.soru == "cevre" else "cm²"
-                ciz.append(yazi(f"{h.ad} {birim}", h.merkez, "beyaz", 26))
+                birim = "cm" if self.soru == "cevre" else "birim kare"
+                ciz.append(yazi(h.ad, (h.merkez[0], h.merkez[1] - 9), "beyaz", 28))
+                ciz.append(yazi(birim, (h.merkez[0], h.merkez[1] + 19), "beyaz", 15))
             if secilen:
                 adim = "çevre" if self.soru == "cevre" else "alan"
                 if secilen == self.dogru_cevap:
@@ -167,12 +168,12 @@ class CevreAlan(Gorev):
             if g.t - self.faz_bas > 2.5 or d == 0:
                 self.faz = "alan_soru"
             self._birim_kareler(ciz, nesne)
-            cikti.yonerge = f"Şeklin içi 1 cm'lik karelerle doluyor. Çevresi {sayi(self.cevre)} cm idi."
+            cikti.yonerge = f"Şeklin içi birim karelerle doluyor. Çevresi {sayi(self.cevre)} cm idi."
             return cikti
 
         # 5) Bitti
         self._birim_kareler(ciz, nesne)
-        cikti.yonerge = f"Harika! {self.ad_.capitalize()}: çevre {sayi(self.cevre)} cm, alan {sayi(self.alan)} cm²."
+        cikti.yonerge = f"Harika! {self.ad_.capitalize()}: çevre {sayi(self.cevre)} cm, alan {sayi(self.alan)} birim kare."
         cikti.bitti = True
         return cikti
 
@@ -188,7 +189,7 @@ class CevreAlan(Gorev):
                 return f"Üçgen, {sayi(a)} × {sayi(b)} dikdörtgenin yarısıdır. Alanı seç."
             a, b = self.kenarlar[0], self.kenarlar[1]
             return f"Alan = {sayi(a)} × {sayi(b)} birim kare. Doğru sayının üzerinde bekle."
-        return "Şeklin alanı kaç cm²? Doğru seçeneği seç."
+        return "Şeklin alanı kaç birim kare? Doğru seçeneği seç."
 
     def _kenar(self, ciz, p, j, merkez, vurgu):
         a, b = p[j], p[(j + 1) % len(p)]

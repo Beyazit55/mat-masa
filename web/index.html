@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mat-Masa Prototipi</title>
-<meta name="claude:search" content="Mat-Masa web prototipi: masaya dizilen ArUco etiketli rakam kartlarını kamera, fotoğraf veya sürüklenebilir sanal masa üzerinden tanır ve eldeli toplamayı basamak basamak ışıkla yönlendirir. Koyu bir masa sahnesi üzerinde sarı odak ışığı, sayma noktaları ve elde animasyonu; yanında görev paneli, ipucu düzeyi göstergesi, erişilebilirlik profilleri ve oturum kaydı bulunur. Artırılmış gerçeklik matematik masası, diskalkuli destek aracı.">
+<meta name="claude:search" content="Mat-Masa web prototipi: masaya dizilen ArUco etiketli rakam kartlarını kamera, fotoğraf veya sürüklenebilir sanal masa üzerinden tanır ve üç görevi ışıkla yönlendirir: eldeli toplama, şeklin çevresi ve alanı, kesir parçalarıyla bütünü tamamlama. Koyu bir masa sahnesi üzerinde sarı odak ışığı, sayma noktaları ve elde animasyonu; yanında görev paneli, ipucu düzeyi göstergesi, erişilebilirlik profilleri ve oturum kaydı bulunur. Artırılmış gerçeklik matematik masası, diskalkuli destek aracı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
 <style>
@@ -38,7 +38,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <header class="ust">
   <div>
     <h1>Mat-Masa</h1>
-    <p>Eldeli toplama, ışıkla basamak basamak</p>
+    <p>Toplama, çevre-alan ve kesir; ışıkla adım adım</p>
   </div>
   <div class="sekmeler" role="tablist" aria-label="Girdi kaynağı">
     <button role="tab" id="sk-sanal" data-mod="sanal" aria-selected="true">Sanal masa</button>
@@ -74,6 +74,12 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
       <span id="b-hiz-k">Tanıma: <b id="b-hiz">–</b></span>
     </div>
 
+    <div class="kontrol" id="k-sekil" hidden>
+      <span style="color:var(--soft);font-size:14px;margin-right:4px">Şekil kartı:</span>
+      <button data-s="60">Kare</button><button data-s="61">Dikdörtgen</button><button data-s="62">Dik üçgen</button>
+      <button id="temizle2">Masayı temizle</button>
+    </div>
+    <p class="kontrol" id="k-kesir" hidden style="color:var(--soft);font-size:15px;margin-top:12px">Bu görevde kart yok: parçalar masaya yansır. Parçayı fareyle sürükleyip uygun boşluğa bırakın ya da imleci parçanın, sonra boşluğun üzerinde bekletin (parmakla seçim).</p>
     <div class="kontrol palet" id="k-sanal">
       <span style="color:var(--soft);font-size:14px;margin-right:4px">Kart ekle:</span>
       <button data-r="0">0</button><button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button><button data-r="4">4</button>
@@ -119,10 +125,18 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
   th{color:var(--soft);font-weight:500}
   td.s{text-align:right;font-variant-numeric:tabular-nums}
   .bos{color:var(--soft);font-size:14px;margin:8px 0 0}
+  .gorevler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:14px}
+  .gorevler button{border:0;background:transparent;font-size:14px;padding:0 6px;font-weight:500;min-height:40px}
+  .gorevler button[aria-selected=true]{background:var(--sari);color:#141b22}
   </style>
   <aside aria-label="Görev ve ayarlar">
     <div class="panel">
-      <h2>Görev 1 · Eldeli toplama</h2>
+      <div class="gorevler" role="tablist" aria-label="Görev">
+        <button role="tab" id="g-1" data-g="1" aria-selected="true">Eldeli toplama</button>
+        <button role="tab" id="g-2" data-g="2" aria-selected="false">Çevre ve alan</button>
+        <button role="tab" id="g-3" data-g="3" aria-selected="false">Kesir</button>
+      </div>
+      <h2 id="gorev-baslik">Görev 1 · Eldeli toplama</h2>
       <p class="yonerge" id="yonerge" aria-live="polite"></p>
       <div class="duzey">
         <span>İpucu düzeyi</span>
@@ -152,7 +166,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
       </div>
       <div class="kayit">
         <table>
-          <thead><tr><th>Saat</th><th>Olay</th><th>Basamak</th><th>İpucu</th><th class="s">Süre</th></tr></thead>
+          <thead><tr><th>Saat</th><th>Olay</th><th>Adım</th><th>İpucu</th><th class="s">Süre</th></tr></thead>
           <tbody id="kayit"></tbody>
         </table>
       </div>
@@ -174,7 +188,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
   </div>
   <div>
     <h3>Kartlar</h3>
-    <p>Basılı kartlar <code>kartlar/kartlar.pdf</code> dosyasındadır (4x4 ArUco, kimlik 0–39; rakam = kimlik mod 10). Sanal masadaki kartlar aynı desenleri taşır. İlk iki satır toplanacak sayılar, üçüncü satır sonuçtur.</p>
+    <p>Rakam kartları <code>kartlar/kartlar.pdf</code> (kimlik 0–39; rakam = kimlik mod 10), şekil kartları <code>kartlar/sekiller.pdf</code> (60 kare, 61 dikdörtgen, 62 dik üçgen) dosyalarındadır. Sanal masadaki kartlar aynı desenleri taşır. Görev 1'de ilk iki satır toplanacak sayılar, üçüncü satır sonuçtur; Görev 3 kart gerektirmez.</p>
   </div>
 </footer>
 
@@ -206,6 +220,21 @@ const P = {odak: true, kontrast: false, buyuk: false, ses: false, azalan: true};
 const G = {faz: 'bekle', a: null, b: null, sabit: 0, aday: '', sutun: [], c: 0, n: 0, top: 0, elde: 0,
   hata: 0, seri: 0, duzey: 3, son: '', sabitSonuc: 0, adimT: 0, tamamT: 0, tamamKart: null, ipucuGoster: false};
 const kayit = [];
+let gorev = 1;
+const SANAL = {1: [], 2: [], 3: []};      // her görevin kendi sanal masası
+let imlec = null, tik = null, birak = null; // fare/dokunma: imleç, bu karedeki tıklama ve bırakma
+
+/* Azalan destek: ilk denemede doğru 3 adımda bir kademe azalır, aynı adımda 2 takılmada bir artar */
+function destekDogru() {
+  const ilk = !G.takildi; G.takildi = false; G.hataSay = 0;
+  G.seri = ilk ? G.seri + 1 : 0;
+  if (P.azalan && G.seri >= 3 && G.duzey > 0) { G.duzey--; G.seri = 0; kaydet('ipucu azaldı', '–'); }
+  G.adimT = performance.now();
+}
+function destekHata() {
+  G.takildi = true; G.hataSay = (G.hataSay || 0) + 1; G.seri = 0;
+  if (G.hataSay >= 2 && G.duzey < 3) { G.duzey++; G.hataSay = 0; kaydet('ipucu arttı', '–'); }
+}
 
 /* ---------- kart çizimi ---------- */
 const KS = 56; // sanal kartta işaret kenarı (px)
@@ -216,13 +245,31 @@ function kartCiz(x, y, id, golge) {
   cx.fillStyle = '#fbfbf8';
   yuvarlak(x - w / 2, y - KS / 2 - 11, w, h, 8); cx.fill();
   cx.restore();
+  isaretCiz(x, y, id);
+  cx.fillStyle = '#111'; cx.font = '700 28px Lexend, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(String(id % 10), x, y + KS / 2 + 20);
+}
+function isaretCiz(x, y, id) {
   const x0 = x - KS / 2, y0 = y - KS / 2, h6 = KS / 6;
   cx.fillStyle = '#111'; cx.fillRect(x0, y0, KS, KS);
   const bit = sozluk ? sozluk.codeList[id] : '';
   cx.fillStyle = '#fbfbf8';
   for (let i = 0; i < 16; i++) if (bit[i] === '1') cx.fillRect(x0 + h6 * (1 + i % 4), y0 + h6 * (1 + (i / 4 | 0)), h6 + .5, h6 + .5);
-  cx.fillStyle = '#111'; cx.font = '700 28px Lexend, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillText(String(id % 10), x, y + KS / 2 + 20);
+}
+/* Şekil kartları (Görev 2): köşeler, ortadaki 4 cm'lik işaretin merkezine göre cm cinsinden */
+const SEKIL = {60: ['kare', [[-5, -5], [5, -5], [5, 5], [-5, 5]]], 61: ['dikdörtgen', [[-6, -3], [6, -3], [6, 3], [-6, 3]]],
+  62: ['dik üçgen', [[-4, 4], [12, 4], [-4, -8]]]};
+const CM = KS / 4;  // sanal masada 1 cm
+function sekilKartCiz(k) {
+  const p = SEKIL[k.id][1].map(([a, b]) => [k.x + a * CM, k.y + b * CM]);
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.3)'; cx.shadowBlur = 14; cx.shadowOffsetY = 6;
+  cx.fillStyle = '#fbfbf8'; cx.beginPath(); p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath(); cx.fill();
+  cx.restore(); cx.strokeStyle = '#333'; cx.lineWidth = 2; cx.stroke();
+  isaretCiz(k.x, k.y, k.id);
+}
+function sekilKutusu(k) {
+  const xs = SEKIL[k.id][1].map(v => k.x + v[0] * CM), ys = SEKIL[k.id][1].map(v => k.y + v[1] * CM);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 function yuvarlak(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
 function sanalKoseler(k) { const h = KS / 2; return [{x: k.x - h, y: k.y - h}, {x: k.x + h, y: k.y - h}, {x: k.x + h, y: k.y + h}, {x: k.x - h, y: k.y + h}]; }
@@ -238,7 +285,7 @@ function algila(kaynak, sw, sh, don) {
   const im = kcx.getImageData(0, 0, kucuk.width, kucuk.height);
   const bulunan = detektor.detect(im);
   hizOrt = hizOrt * .9 + (performance.now() - t0) * .1;
-  return bulunan.filter(m => m.id < 40).map(m => ({id: m.id, k: m.corners.map(p => ({x: don.x + p.x / s * don.s, y: don.y + p.y / s * don.s}))}));
+  return bulunan.filter(m => m.id < 40 || SEKIL[m.id]).map(m => ({id: m.id, k: m.corners.map(p => ({x: don.x + p.x / s * don.s, y: don.y + p.y / s * don.s}))}));
 }
 function sigdir(sw, sh) { const s = Math.min(W / sw, H / sh); return {s, x: (W - sw * s) / 2, y: (H - sh * s) / 2}; }
 
@@ -256,7 +303,7 @@ function kartlar() {
   return [...izler].map(([id, iz]) => {
     const m = {x: 0, y: 0}; iz.k.forEach(p => { m.x += p.x / 4; m.y += p.y / 4; });
     const kenar = Math.hypot(iz.k[1].x - iz.k[0].x, iz.k[1].y - iz.k[0].y);
-    return {id, d: id % 10, m, k: iz.k, kenar};
+    return {id, d: id % 10, tur: id < 40 ? 'rakam' : 'sekil', m, k: iz.k, kenar};
   });
 }
 function satirlar(ks) {
@@ -280,7 +327,7 @@ function konus(m) {
 }
 function kaydet(olay, basamak) {
   const simdi = new Date(), sure = G.adimT ? ((performance.now() - G.adimT) / 1000).toFixed(1) : '';
-  kayit.push({saat: simdi.toTimeString().slice(0, 8), olay, basamak, duzey: G.duzey, sure});
+  kayit.push({saat: simdi.toTimeString().slice(0, 8), gorev, olay, basamak, duzey: G.duzey, sure});
   const tr = document.createElement('tr');
   [kayit.at(-1).saat, olay, basamak, String(G.duzey), sure ? sure + ' sn' : ''].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 4) td.className = 's'; tr.appendChild(td); });
   $('kayit').prepend(tr); $('kayit-bos').hidden = true;
@@ -316,15 +363,12 @@ function gorevGuncelle(ks) {
   if (aday && G.sabitSonuc > 10 && !G.degerlendirildi) {
     G.degerlendirildi = true;
     if (aday.d === beklenen) {
-      kaydet('doğru', BASAMAK[G.c]);
-      if (G.hata === 0) G.seri++; else G.seri = 0;
-      if (P.azalan && G.seri >= 3 && G.duzey > 0) { G.duzey--; G.seri = 0; kaydet('ipucu azaldı', '–'); }
+      kaydet('doğru', BASAMAK[G.c]); destekDogru();
       G.tamamKart = {x: aday.m.x, y: aday.m.y, t: performance.now()};
       G.elde = Math.floor(toplam / 10); G.c++; G.hata = 0; G.ipucuGoster = false; G.adimT = performance.now();
       if (G.c >= G.top) { G.faz = 'bitti'; kaydet('işlem tamam', '–'); }
     } else {
-      G.hata++; G.ipucuGoster = true; kaydet('yeniden dene (' + aday.d + ')', BASAMAK[G.c]);
-      if (G.hata >= 2 && G.duzey < 3) { G.duzey++; G.seri = 0; kaydet('ipucu arttı', '–'); }
+      G.hata++; G.ipucuGoster = true; kaydet('yeniden dene (' + aday.d + ')', BASAMAK[G.c]); destekHata();
     }
   }
   yonergeYaz(toplam, beklenen, aday);
@@ -445,14 +489,223 @@ function eldeOku(x, u, kn, t) {
   cx.fillStyle = '#fff'; cx.font = '700 15px Lexend, sans-serif'; cx.textAlign = 'center'; cx.fillText('10', bx, by + 1);
 }
 
+/* ---------- ortak çizim ve bekletme ---------- */
+function etiket(metin, x, y, boyut, renk) {
+  cx.font = '700 ' + boyut + 'px Lexend, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.lineWidth = Math.max(3, boyut / 6); cx.strokeStyle = 'rgba(15,20,26,.85)'; cx.lineJoin = 'round';
+  cx.strokeText(metin, x, y); cx.fillStyle = renk || '#fff'; cx.fillText(metin, x, y);
+}
+function cokgen(p, kapali = true) { cx.beginPath(); p.forEach((v, i) => i ? cx.lineTo(v.x, v.y) : cx.moveTo(v.x, v.y)); if (kapali) cx.closePath(); }
+function halka(h, oran) {
+  cx.strokeStyle = '#ff6f59'; cx.lineWidth = 7; cx.beginPath();
+  cx.arc(h.x, h.y, h.r + 9, -Math.PI / 2, -Math.PI / 2 + oran * Math.PI * 2); cx.stroke();
+}
+const icinde = (p, h) => p && Math.hypot(p.x - h.x, p.y - h.y) < h.r;
+/* İmleç bir hedefin üzerinde `sure` ms kalınca hedefin adını bir kez döndürür (parmakla seçim) */
+function bekletme(b, hedefler, p, t, sure = 1200) {
+  const h = hedefler.find(h => icinde(p, h));
+  if (!h) { if (b.ad && t - b.son > 250) { b.ad = null; b.secildi = false; } return null; }
+  b.son = t;
+  if (h.ad !== b.ad) { b.ad = h.ad; b.t0 = t; b.secildi = false; }
+  b.oran = Math.min(1, (t - b.t0) / sure);
+  if (!b.secildi && b.oran >= 1) { b.secildi = true; return h.ad; }
+  return null;
+}
+
+/* ---------- Görev 2: çevre ve alan ---------- */
+const G2 = {faz: 'bekle', bek: {}};
+const sayiYaz = x => Number.isInteger(x) ? String(x) : x.toFixed(1).replace('.', ',');
+function sekilNoktalari(k, cm) {
+  const ex = {x: (k.k[1].x - k.k[0].x) / 4, y: (k.k[1].y - k.k[0].y) / 4}, ey = {x: (k.k[3].x - k.k[0].x) / 4, y: (k.k[3].y - k.k[0].y) / 4};
+  return cm.map(([a, b]) => ({x: k.m.x + ex.x * a + ey.x * b, y: k.m.y + ex.y * a + ey.y * b}));
+}
+function baslat2(id, t) {
+  const [ad, cm] = SEKIL[id], n = cm.length;
+  G2.sekil = id; G2.ad = ad; G2.cm = cm; G2.ipucu = false; G2.bek = {};
+  G2.kenarlar = cm.map((v, i) => Math.hypot(cm[(i + 1) % n][0] - v[0], cm[(i + 1) % n][1] - v[1]));
+  G2.cevre = Math.round(G2.kenarlar.reduce((a, b) => a + b) * 10) / 10;
+  G2.alan = Math.abs(cm.reduce((s, v, i) => s + v[0] * cm[(i + 1) % n][1] - cm[(i + 1) % n][0] * v[1], 0)) / 2;
+  G2.faz = G.duzey >= 1 ? 'kenarlar' : 'cevre_soru'; G2.fazT = t;
+  secenek2('cevre'); G.adimT = performance.now(); kaydet('şekil: ' + ad, '–');
+}
+function secenek2(soru) {
+  const dogru = soru === 'cevre' ? G2.cevre : G2.alan;
+  const yan = (soru === 'cevre' ? [G2.alan, dogru / 2] : [G2.cevre, dogru * 2]).filter(v => v !== dogru);
+  yan.push(dogru + 4);
+  G2.soru = soru; G2.dogru = sayiYaz(dogru);
+  G2.secenekler = [...new Set([dogru, ...yan.slice(0, 2)])].sort((a, b) => a - b).map(sayiYaz);
+  G2.bek = {};
+}
+function kenarCiz(p, j, vurgu, m) {
+  const a = p[j], b = p[(j + 1) % p.length];
+  cx.strokeStyle = vurgu ? '#ff6f59' : isik(.95); cx.lineWidth = vurgu ? 9 : 5; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); cx.lineCap = 'butt';
+  const o = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, d = Math.hypot(o.x - m.x, o.y - m.y) || 1;
+  etiket(sayiYaz(G2.kenarlar[j]) + ' cm', o.x + (o.x - m.x) / d * 36, o.y + (o.y - m.y) / d * 36, 22);
+}
+function kesisim(cm, eksen, c) {
+  const vs = [];
+  cm.forEach((p, i) => {
+    const q = cm[(i + 1) % cm.length], a = p[eksen], b = q[eksen];
+    if ((a - c) * (b - c) <= 0 && a !== b) vs.push(p[1 - eksen] + (c - a) / (b - a) * (q[1 - eksen] - p[1 - eksen]));
+  });
+  return vs.length >= 2 ? [Math.min(...vs), Math.max(...vs)] : null;
+}
+function birimKareler(sk) {
+  const cm = G2.cm, xs = cm.map(v => v[0]), ys = cm.map(v => v[1]);
+  cx.strokeStyle = 'rgba(255,201,60,.55)'; cx.lineWidth = 1.5;
+  [[Math.min(...xs), Math.max(...xs)], [Math.min(...ys), Math.max(...ys)]].forEach(([alt, ust], eksen) => {
+    for (let c = Math.ceil(alt); c <= Math.floor(ust); c++) {
+      const r = kesisim(cm, eksen, c); if (!r) continue;
+      const u = eksen === 0 ? [[c, r[0]], [c, r[1]]] : [[r[0], c], [r[1], c]];
+      cokgen(sekilNoktalari(sk, u), false); cx.stroke();
+    }
+  });
+  if (G2.ad === 'dik üçgen') {  // tamamlayan dikdörtgen: alan bunun yarısı
+    const k = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], [Math.min(...xs), Math.max(...ys)]];
+    cx.setLineDash([8, 6]); cx.strokeStyle = '#ff6f59'; cx.lineWidth = 2.5; cokgen(sekilNoktalari(sk, k)); cx.stroke(); cx.setLineDash([]);
+  }
+}
+function gorev2(ks, t) {
+  const sk = ks.find(k => k.tur === 'sekil'), id = sk ? sk.id : null;
+  if (id !== G2.aday) { G2.aday = id; G2.adayT = t; }
+  if (id !== null && id !== G2.sekil && t - G2.adayT > 600) baslat2(id, t);
+  for (const k of ks.filter(k => k.tur === 'rakam')) { cx.strokeStyle = isik(.4); cx.lineWidth = 2; cokgen(k.k); cx.stroke(); }
+  if (G2.faz === 'bekle') { yonergeKur('Bir şekil kartını masaya koyun: kare, dikdörtgen veya dik üçgen.'); return; }
+  if (!sk || sk.id !== G2.sekil) { yonergeKur('Şekil kartı görünmüyor. Kartı masaya geri koyun.'); return; }
+  const p = sekilNoktalari(sk, G2.cm), m = {x: p.reduce((s, v) => s + v.x, 0) / p.length, y: p.reduce((s, v) => s + v.y, 0) / p.length};
+  const Ad = G2.ad[0].toUpperCase() + G2.ad.slice(1);
+  cx.strokeStyle = isik(.9); cx.lineWidth = P.kontrast ? 5 : 3; cokgen(p); cx.stroke();
+  if (G2.faz === 'kenarlar') {
+    const i = Math.floor((t - G2.fazT) / 1400);
+    if (i >= p.length) { G2.faz = 'cevre_soru'; G2.fazT = t; }
+    else { for (let j = 0; j <= i; j++) kenarCiz(p, j, j === i, m); yonergeKur(Ad + ': ' + (i + 1) + '. kenar ' + sayiYaz(G2.kenarlar[i]) + ' cm.'); return; }
+  }
+  if (G2.faz === 'alan_goster') {
+    if (t - G2.fazT > 2500 || G.duzey === 0) G2.faz = 'alan_soru';
+    else { birimKareler(sk); yonergeKur('Şeklin içi birim karelerle doluyor. Çevresi ' + sayiYaz(G2.cevre) + ' cm idi.'); return; }
+  }
+  if (G2.faz === 'bitti') {
+    birimKareler(sk);
+    yonergeKur('Harika! ' + Ad + ': çevre ' + sayiYaz(G2.cevre) + ' cm, alan ' + sayiYaz(G2.alan) + ' birim kare. Başka bir şekil koyabilirsiniz.');
+    return;
+  }
+  // soru: seçenekler
+  if (G.duzey >= 1 || G2.ipucu) p.forEach((_, j) => kenarCiz(p, j, false, m));
+  if (G2.faz === 'alan_soru' && (G.duzey >= 2 || G2.ipucu)) birimKareler(sk);
+  const birim = G2.soru === 'cevre' ? 'cm' : 'birim kare';
+  const hedefler = G2.secenekler.map((s, i) => ({ad: s, x: W * .86, y: H * (.27 + .23 * i), r: 58}));
+  let sec = bekletme(G2.bek, hedefler, imlec, t);
+  if (tik) { const h = hedefler.find(h => icinde(tik, h)); if (h) sec = h.ad; }
+  for (const h of hedefler) {
+    cx.fillStyle = 'rgba(20,27,34,.55)'; cx.beginPath(); cx.arc(h.x, h.y, h.r, 0, 7); cx.fill();
+    cx.strokeStyle = isik(.95); cx.lineWidth = G2.bek.ad === h.ad ? 5 : 3; cx.stroke();
+    etiket(h.ad, h.x, h.y - 9, 28); etiket(birim, h.x, h.y + 19, 14);
+    if (G2.bek.ad === h.ad && !G2.bek.secildi) halka(h, G2.bek.oran || 0);
+  }
+  if (sec) {
+    const adim = G2.soru === 'cevre' ? 'çevre' : 'alan';
+    if (sec === G2.dogru) {
+      kaydet('doğru', adim); destekDogru(); G2.ipucu = false;
+      if (G2.soru === 'cevre') { G2.faz = 'alan_goster'; G2.fazT = t; secenek2('alan'); }
+      else { G2.faz = 'bitti'; kaydet('görev tamam', '–'); }
+    } else { kaydet('yeniden dene (' + sec + ')', adim); destekHata(); G2.ipucu = true; }
+  }
+  const toplam = G2.kenarlar.map(sayiYaz).join(' + ');
+  if (G2.soru === 'cevre') yonergeKur(G2.ipucu || G.duzey === 3
+    ? 'Çevre, kenarların toplamıdır: ' + toplam + '. Doğru sayıyı seç.' : 'Şeklin çevresi kaç cm? Doğru seçeneği seç.');
+  else {
+    const [a, b] = G2.ad === 'dik üçgen' ? [...G2.kenarlar].sort((x, y) => x - y) : G2.kenarlar;
+    yonergeKur(G2.ipucu || G.duzey === 3
+      ? (G2.ad === 'dik üçgen' ? 'Üçgen, ' + sayiYaz(a) + ' × ' + sayiYaz(b) + ' dikdörtgenin yarısıdır. Alanı seç.'
+        : 'Alan = ' + sayiYaz(a) + ' × ' + sayiYaz(b) + ' birim kare. Doğru sayıyı seç.')
+      : 'Şeklin alanı kaç birim kare? Doğru seçeneği seç.');
+  }
+}
+
+/* ---------- Görev 3: kesir birleştirme ---------- */
+const YUVA = [[-90, 90, '1/2'], [90, 180, '1/4'], [180, 270, '1/4']];
+const G3 = {};
+function baslat3() {
+  G3.parcalar = [{ad: '1/2', p: .5, ev: [.64, .29]}, {ad: '1/4', p: .25, ev: [.64, .76]}, {ad: '1/4', p: .25, ev: [.84, .76]}, {ad: '1/3', p: 1 / 3, ev: [.87, .36]}];
+  G3.parcalar.forEach(p => p.yuva = null);
+  G3.tutulan = null; G3.suruk = false; G3.mesaj = ''; G3.bitti = false; G3.ipucu = false; G3.bek = {};
+  G.adimT = performance.now();
+}
+function dilim(x, y, r, a0, a1) {
+  const p = [{x, y}];
+  for (let i = 0; i <= 24; i++) { const a = (a0 + (a1 - a0) * i / 24) * Math.PI / 180; p.push({x: x + r * Math.cos(a), y: y + r * Math.sin(a)}); }
+  return p;
+}
+function parcaCokgeni(pr, x, y, r) {
+  const a = 360 * pr.p, p = dilim(0, 0, r, -a / 2 - 90, a / 2 - 90);
+  const mx = p.reduce((s, v) => s + v.x, 0) / p.length, my = p.reduce((s, v) => s + v.y, 0) / p.length;
+  return p.map(v => ({x: v.x - mx + x, y: v.y - my + y}));
+}
+function gorev3(t) {
+  const M = {x: W * .3, y: H * .52}, R = H * .3, d = G.duzey;
+  const yuvaMerkez = i => { const a = (YUVA[i][0] + YUVA[i][1]) / 2 * Math.PI / 180; return {x: M.x + R * .55 * Math.cos(a), y: M.y + R * .55 * Math.sin(a)}; };
+  cx.strokeStyle = isik(.9); cx.lineWidth = 3; cx.beginPath(); cx.arc(M.x, M.y, R, 0, 7); cx.stroke();
+  YUVA.forEach(([a0, a1, ad], i) => {
+    const dolu = G3.parcalar.some(p => p.yuva === i), c = yuvaMerkez(i);
+    if (dolu) { cx.fillStyle = isik(.6); cokgen(dilim(M.x, M.y, R, a0, a1)); cx.fill(); cx.strokeStyle = isik(1); cx.lineWidth = 2; cx.stroke(); }
+    else if (d >= 1 || G3.ipucu) { cx.setLineDash([8, 7]); cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 2; cokgen(dilim(M.x, M.y, R, a0, a1)); cx.stroke(); cx.setLineDash([]); }
+    if (dolu || d >= 2 || G3.ipucu) etiket(ad, c.x, c.y, 30, dolu ? '#fff' : 'rgba(255,255,255,.7)');
+  });
+  if (G3.bitti) {
+    etiket('1/2 + 1/4 + 1/4 = 1', M.x, M.y + R + 44, 34, '#2fb383');
+    yonergeKur('Harika! Parçalar bütünü tamamladı: 1/2 + 1/4 + 1/4 = 1.'); return;
+  }
+  const bos = YUVA.map((_, i) => i).filter(i => !G3.parcalar.some(p => p.yuva === i));
+  const parcaH = G3.parcalar.map((p, i) => ({ad: String(i), x: p.ev[0] * W, y: p.ev[1] * H, r: R * .3, p})).filter(h => h.p.yuva === null);
+  const yuvaH = bos.map(i => ({ad: 'y' + i, ...yuvaMerkez(i), r: R * .36}));
+  let hedefler = G3.tutulan ? yuvaH : parcaH;
+  if (!G3.tutulan) {
+    let sec = bekletme(G3.bek, parcaH, imlec, t, 1000);
+    if (tik) { const h = parcaH.find(h => icinde(tik, h)); if (h) { sec = h.ad; G3.suruk = true; } }
+    if (sec !== null) { G3.tutulan = G3.parcalar[+sec]; G3.mesaj = ''; G3.bek = {}; hedefler = yuvaH; }
+  } else {
+    let sec = G3.suruk ? null : bekletme(G3.bek, yuvaH, imlec, t, 1000);
+    if (birak && G3.suruk) { const h = yuvaH.find(h => icinde(birak, h)); sec = h ? h.ad : 'geri'; G3.suruk = false; }
+    if (sec) {
+      const pr = G3.tutulan;
+      if (sec !== 'geri') {
+        const i = +sec.slice(1);
+        if (YUVA[i][2] === pr.ad) {
+          pr.yuva = i; kaydet('doğru', pr.ad); destekDogru(); G3.ipucu = false; G3.mesaj = '';
+          if (YUVA.every((_, j) => G3.parcalar.some(p => p.yuva === j))) { G3.bitti = true; kaydet('görev tamam', '–'); }
+        } else {
+          kaydet('yeniden dene (' + pr.ad + ' → ' + YUVA[i][2] + ')', pr.ad); destekHata(); G3.ipucu = true;
+          G3.mesaj = pr.ad === '1/3' ? '1/3 parçası bu bütünün hiçbir boşluğuna uymuyor. Başka bir parça seç.'
+            : pr.ad + ' parçası bu boşluğa uymuyor. Boşluk ' + YUVA[i][2] + ' büyüklüğünde.';
+        }
+      }
+      G3.tutulan = null; G3.bek = {}; hedefler = [];
+    }
+  }
+  for (const pr of G3.parcalar) {
+    if (pr.yuva !== null) continue;
+    const tut = pr === G3.tutulan && imlec, x = tut ? imlec.x : pr.ev[0] * W, y = tut ? imlec.y : pr.ev[1] * H;
+    const poly = parcaCokgeni(pr, x, y, R * .62);
+    cx.fillStyle = pr === G3.tutulan ? 'rgba(255,111,89,.55)' : isik(.5); cokgen(poly); cx.fill();
+    cx.strokeStyle = pr === G3.tutulan ? '#ff6f59' : isik(1); cx.lineWidth = 2; cx.stroke();
+    etiket(pr.ad, x, y, 28);
+  }
+  const aday = hedefler.find(h => h.ad === G3.bek.ad);
+  if (aday && !G3.bek.secildi) halka(aday, G3.bek.oran || 0);
+  yonergeKur(G3.mesaj || (G3.tutulan
+    ? (d >= 2 ? G3.tutulan.ad + ' parçasını uygun boşluğun üzerine götür ve bekle (ya da bırak).' : 'Parçayı yerleştir.')
+    : (d >= 2 ? 'Bütünü tamamlayacak parçalardan birini seç: üzerinde beklet ya da sürükle.' : 'Bir parça seç.')));
+}
+
 /* ---------- döngü ---------- */
 function dongu(t) {
   let liste = null;
   if (mod === 'sanal') {
     sahneCiz(() => {
       cx.fillStyle = '#f4f2ec'; yuvarlak(40, 30, W - 80, H - 60, 6); cx.fill();
-      for (const k of sanal) if (k !== surukle?.k) kartCiz(k.x, k.y, k.id, true);
-      if (surukle) kartCiz(surukle.k.x, surukle.k.y, surukle.k.id, true);
+      for (const k of sanal) if (k !== surukle?.k) (SEKIL[k.id] ? sekilKartCiz(k) : kartCiz(k.x, k.y, k.id, true));
+      if (surukle) SEKIL[surukle.k.id] ? sekilKartCiz(surukle.k) : kartCiz(surukle.k.x, surukle.k.y, surukle.k.id, true);
       if (surukle) { cx.fillStyle = 'rgba(255,111,89,.18)'; cx.fillRect(W - 150, H - 120, 110, 90); cx.fillStyle = '#c4412e'; cx.font = '500 16px Lexend'; cx.textAlign = 'center'; cx.fillText('Kaldır', W - 95, H - 75); }
     });
     liste = sanal.map(k => ({id: k.id, k: sanalKoseler(k)}));
@@ -468,14 +721,18 @@ function dongu(t) {
     sahneCiz(() => cx.drawImage(fotoImg, fotoDonusum.x, fotoDonusum.y, fotoImg.naturalWidth * fotoDonusum.s, fotoImg.naturalHeight * fotoDonusum.s));
     liste = fotoListe;
   } else {
-    sahneCiz(() => { cx.fillStyle = '#9aa6b1'; cx.font = '500 22px Lexend'; cx.textAlign = 'center'; cx.fillText(mod === 'kamera' ? 'Kamerayı açmak için düğmeye basın' : 'Bir fotoğraf seçin', W / 2, H / 2); });
+    sahneCiz(() => { if (gorev !== 3) { cx.fillStyle = '#9aa6b1'; cx.font = '500 22px Lexend'; cx.textAlign = 'center'; cx.fillText(mod === 'kamera' ? 'Kamerayı açmak için düğmeye basın' : 'Bir fotoğraf seçin', W / 2, H / 2); } });
   }
   if (liste) {
     if (mod === 'sanal') { izler = new Map(liste.map(m => [m.id, {k: m.k, kayip: 0}])); } else izleriGuncelle(liste);
-    const ks = kartlar(), rs = gorevGuncelle(ks);
-    ipucuCiz(ks, rs, t);
-    $('b-kart').textContent = ks.length;
   }
+  const ks = liste ? kartlar() : [];
+  if (gorev === 1 && liste) { const rk = ks.filter(k => k.tur === 'rakam'), rs = gorevGuncelle(rk); ipucuCiz(rk, rs, t); }
+  else if (gorev === 2 && liste) gorev2(ks, t);
+  else if (gorev === 3) gorev3(t);
+  if (imlec && !surukle && gorev !== 1) { cx.strokeStyle = '#ff6f59'; cx.lineWidth = 2; cx.beginPath(); cx.arc(imlec.x, imlec.y, 10, 0, 7); cx.stroke(); }
+  tik = null; birak = null;
+  $('b-kart').textContent = ks.length;
   $('b-hiz').textContent = mod === 'sanal' ? 'gerekmiyor' : (hizOrt ? Math.round(hizOrt) + ' ms/kare' : '–');
   paneliYaz();
   requestAnimationFrame(dongu);
@@ -485,48 +742,93 @@ function paneliYaz() {
   const seg = $('duzey-seg').children;
   for (let i = 0; i < 3; i++) seg[i].className = i < G.duzey ? 'on' : '';
   $('duzey-ad').textContent = G.duzey + ' · ' + DUZEY_AD[G.duzey];
-  const n = G.faz === 'bekle' ? 0 : G.top, html = [];
-  for (let c = 0; c < n; c++) html.push('<li class="' + (c < G.c || G.faz === 'bitti' ? 'tamam' : c === G.c ? 'simdi' : '') + '">' + (c < G.c || G.faz === 'bitti' ? '✓ ' : '') + BASAMAK[c] + '</li>');
-  const yeni = html.join('') || '<li>Sayılar bekleniyor</li>';
+  let adimlar = [];
+  if (gorev === 1 && G.faz !== 'bekle') adimlar = BASAMAK.slice(0, G.top).map((ad, c) => [ad, c < G.c || G.faz === 'bitti', c === G.c]);
+  if (gorev === 2 && G2.faz !== 'bekle') {
+    const sira = ['kenarlar', 'cevre_soru', 'alan_goster', 'alan_soru', 'bitti'], i = sira.indexOf(G2.faz);
+    adimlar = [['kenarlar', i > 0, i === 0], ['çevre', i > 1, i === 1], ['alan', i > 3, i >= 2 && i <= 3]];
+  }
+  if (gorev === 3 && G3.parcalar) adimlar = YUVA.map(([, , ad], i) => [ad, G3.parcalar.some(p => p.yuva === i), false]);
+  const html = adimlar.map(([ad, tamam, simdi]) => '<li class="' + (tamam ? 'tamam' : simdi ? 'simdi' : '') + '">' + (tamam ? '✓ ' : '') + ad + '</li>').join('');
+  const yeni = html || '<li>' + (gorev === 2 ? 'Şekil bekleniyor' : 'Sayılar bekleniyor') + '</li>';
   if ($('adimlar').innerHTML !== yeni) $('adimlar').innerHTML = yeni;
 }
 
-/* ---------- sanal masa etkileşimi ---------- */
+/* ---------- fare ve dokunma ---------- */
 function noktaAl(e) { const r = tuval.getBoundingClientRect(); return {x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height}; }
+function kartVurus(k, p) {
+  if (SEKIL[k.id]) { const [x0, y0, x1, y1] = sekilKutusu(k); return p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1; }
+  return Math.abs(p.x - k.x) < KS / 2 + 11 && p.y > k.y - KS / 2 - 11 && p.y < k.y + KS / 2 + 41;
+}
 tuval.addEventListener('pointerdown', e => {
-  if (mod !== 'sanal') return;
-  const p = noktaAl(e);
-  for (let i = sanal.length - 1; i >= 0; i--) {
-    const k = sanal[i];
-    if (Math.abs(p.x - k.x) < KS / 2 + 11 && p.y > k.y - KS / 2 - 11 && p.y < k.y + KS / 2 + 41) {
-      surukle = {k, dx: k.x - p.x, dy: k.y - p.y}; sanal.push(sanal.splice(i, 1)[0]); tuval.setPointerCapture(e.pointerId); return;
+  const p = noktaAl(e); imlec = p;
+  tuval.setPointerCapture(e.pointerId);
+  if (mod === 'sanal') {
+    for (let i = sanal.length - 1; i >= 0; i--) {
+      if (kartVurus(sanal[i], p)) { const k = sanal[i]; surukle = {k, dx: k.x - p.x, dy: k.y - p.y}; sanal.push(sanal.splice(i, 1)[0]); return; }
     }
   }
+  tik = p;
 });
-tuval.addEventListener('pointermove', e => { if (!surukle) return; const p = noktaAl(e); surukle.k.x = Math.max(60, Math.min(W - 60, p.x + surukle.dx)); surukle.k.y = Math.max(60, Math.min(H - 70, p.y + surukle.dy)); });
-tuval.addEventListener('pointerup', () => { if (surukle && surukle.k.x > W - 150 && surukle.k.y > H - 120) sanal.splice(sanal.indexOf(surukle.k), 1); surukle = null; });
+tuval.addEventListener('pointermove', e => {
+  const p = noktaAl(e); imlec = p;
+  if (!surukle) return;
+  surukle.k.x = Math.max(60, Math.min(W - 60, p.x + surukle.dx)); surukle.k.y = Math.max(60, Math.min(H - 70, p.y + surukle.dy));
+});
+tuval.addEventListener('pointerup', e => {
+  if (surukle) { if (surukle.k.x > W - 150 && surukle.k.y > H - 120) sanal.splice(sanal.indexOf(surukle.k), 1); surukle = null; }
+  else birak = noktaAl(e);
+  if (e.pointerType !== 'mouse') imlec = null;
+});
+tuval.addEventListener('pointerleave', () => { if (!surukle) imlec = null; });
 function bosKimlik(r) { for (let k = 0; k < 4; k++) if (!sanal.some(s => s.id === k * 10 + r)) return k * 10 + r; return null; }
 document.querySelectorAll('.palet [data-r]').forEach(b => b.addEventListener('click', () => {
   const id = bosKimlik(+b.dataset.r);
   if (id === null) { uyar('Her rakamdan en fazla 4 kart var (basılı kartlar gibi).'); return; }
   const n = sanal.length; sanal.push({id, x: 160 + (n % 8) * 100, y: H - 110});
 }));
+document.querySelectorAll('#k-sekil [data-s]').forEach(b => b.addEventListener('click', () => {
+  sanal.length = 0; sanal.push({id: +b.dataset.s, x: 380, y: 380});
+}));
 function ornek() {
-  sanal = [{id: 4, x: 520, y: 150}, {id: 7, x: 620, y: 150}, {id: 3, x: 520, y: 290}, {id: 8, x: 620, y: 290},
-    {id: 5, x: 130, y: 590}, {id: 18, x: 230, y: 590}, {id: 1, x: 330, y: 590}];
-  G.faz = 'bekle'; G.sabit = 0; G.aday = '';
+  sanal.length = 0;
+  if (gorev === 1) sanal.push({id: 4, x: 520, y: 150}, {id: 7, x: 620, y: 150}, {id: 3, x: 520, y: 290}, {id: 8, x: 620, y: 290},
+    {id: 5, x: 130, y: 590}, {id: 18, x: 230, y: 590}, {id: 1, x: 330, y: 590});
+  if (gorev === 2) sanal.push({id: 60, x: 380, y: 380});
+  gorevSifirla();
+}
+function gorevSifirla() {
+  if (gorev === 1) { G.faz = 'bekle'; G.sabit = 0; G.aday = ''; }
+  if (gorev === 2) { G2.faz = 'bekle'; G2.sekil = null; G2.aday = null; }
+  if (gorev === 3) baslat3();
 }
 $('ornek').addEventListener('click', ornek);
-$('temizle').addEventListener('click', () => { sanal = []; G.faz = 'bekle'; });
-$('yeniden').addEventListener('click', () => { G.faz = 'bekle'; G.sabit = 0; G.aday = ''; G.duzey = 3; G.seri = 0; });
+$('temizle').addEventListener('click', () => { sanal.length = 0; gorevSifirla(); });
+$('temizle2').addEventListener('click', () => { sanal.length = 0; gorevSifirla(); });
+$('yeniden').addEventListener('click', () => { G.duzey = 3; G.seri = 0; G.takildi = false; G.hataSay = 0; gorevSifirla(); });
 $('oku').addEventListener('click', () => konus($('yonerge').textContent));
+const GOREV_AD = {1: 'Görev 1 · Eldeli toplama', 2: 'Görev 2 · Çevre ve alan', 3: 'Görev 3 · Kesir birleştirme'};
+function kontrolleriGoster() {
+  $('k-sanal').hidden = !(mod === 'sanal' && gorev === 1);
+  $('k-sekil').hidden = !(mod === 'sanal' && gorev === 2);
+  $('k-kesir').hidden = gorev !== 3;
+}
+function gorevSec(n) {
+  gorev = n; sanal = SANAL[n];
+  if (mod === 'sanal' && !sanal.length && n !== 3) ornek(); else gorevSifirla();
+  izler = new Map();
+  document.querySelectorAll('.gorevler button').forEach(b => b.setAttribute('aria-selected', +b.dataset.g === n));
+  $('gorev-baslik').textContent = GOREV_AD[n];
+  kontrolleriGoster();
+}
+document.querySelectorAll('.gorevler button').forEach(b => b.addEventListener('click', () => gorevSec(+b.dataset.g)));
 
 /* ---------- mod, kamera, fotoğraf ---------- */
 function uyar(m) { $('uyari').textContent = m; $('uyari').hidden = !m; }
 function modSec(m) {
-  mod = m; izler = new Map(); G.faz = 'bekle'; G.sabit = 0; uyar('');
+  mod = m; izler = new Map(); uyar('');
   document.querySelectorAll('.sekmeler button').forEach(b => b.setAttribute('aria-selected', b.dataset.mod === m));
-  ['sanal', 'kamera', 'foto'].forEach(k => $('k-' + k).hidden = k !== m);
+  ['kamera', 'foto'].forEach(k => $('k-' + k).hidden = k !== m); kontrolleriGoster(); gorevSifirla();
   $('b-kaynak').textContent = {sanal: 'Sanal masa', kamera: 'Kamera', foto: 'Fotoğraf'}[m];
   if (m !== 'sanal' && !detektor) uyar('Kart tanıma kütüphanesi yüklenemedi; internet bağlantısını kontrol edin. Sanal masa yine çalışır.');
 }
@@ -565,12 +867,12 @@ $('foto-dosya').addEventListener('change', e => {
   $(id).addEventListener('change', e => { P[k] = e.target.checked; document.body.classList.toggle('buyuk', P.buyuk); if (k === 'ses' && P.ses) konus($('yonerge').textContent); });
 });
 $('kopyala').addEventListener('click', async () => {
-  const csv = 'saat,olay,basamak,ipucu_duzeyi,sure_sn\n' + kayit.map(r => [r.saat, '"' + r.olay + '"', r.basamak, r.duzey, r.sure].join(',')).join('\n');
+  const csv = 'saat,gorev,olay,adim,ipucu_duzeyi,sure_sn\n' + kayit.map(r => [r.saat, r.gorev, '"' + r.olay + '"', r.basamak, r.duzey, r.sure].join(',')).join('\n');
   try { await navigator.clipboard.writeText(csv); $('kopyala').textContent = 'Kopyalandı'; } catch (e) { $('kopyala').textContent = 'Kopyalanamadı'; }
   setTimeout(() => $('kopyala').textContent = 'CSV kopyala', 1600);
 });
 
-ornek();
+sanal = SANAL[1]; baslat3(); ornek(); kontrolleriGoster();
 requestAnimationFrame(dongu);
 }
 </script>
