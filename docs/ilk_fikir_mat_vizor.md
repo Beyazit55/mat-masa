@@ -1,66 +1,46 @@
-### Proje Konsepti: "Kapsayıcı Mat-Masa" (Çoklu Modaliteli Artırılmış Çalışma Alanı)
+# Proje Fikri: "Mat-Vizör & Akıllı Kalem: Çoklu Modalite Tabanlı Arttırılmış Matematik Çalışma Masası"
 
-Projenin temel amacı; masanın üstüne yerleştirilen bir tepe kamerası (bilgisayarlı görü) ve bir pico/mini projeksiyon ile fiziksel çalışma masasını, kâğıtları ve manipülatifleri interaktif bir artırılmış gerçeklik yüzeyine çevirmektir. Sistem tek bir temel gövde üzerinde çalışır; farklı engel türlerine yönelik adaptasyonlar yazılımsal modlar ve tak-çıkar fiziksel eklentilerle sağlanır.
+Türkiye Yüzyılı Maarif Modeli'nin farklılaştırılmış öğretim, bütüncül gelişim ve süreç odaklı ölçme-değerlendirme felsefesine doğrudan entegre edilebilecek, yüksek inovasyon değerine sahip alternatif bir proje.
 
----
+Bu sistem, özellikle diskalkuli (matematik öğrenme güçlüğü), dikkat eksikliği ve hiperaktivite bozukluğu (DEHB), hafif otizm spektrumu veya motor beceri kısıtlılığı yaşayan öğrencilere yöneliktir. Ekran bağımlılığı yaratmadan, öğrencinin masasında önündeki kâğıt veya fiziksel çalışma yüzeyi üzerinde yapay zekâ destekli etkileşimli bir öğrenme alanı oluşturur.
 
-### Tüm Engel Gruplarını Kapsayan Modüler Mimari
+## 1. Çalışma Mimarisi ve İnovatif Mekanizma
 
-| Engel Grubu | Karşılaşılan Temel Sorun | Sistem Tarafından Sunulan İnovatif Çözüm |
-| --- | --- | --- |
-| **Diskalkuli & DEHB** | Sayı algısı eksikliği, dikkatin dağılması, işlem sırasını kaybetme | **Işıklı Odak Tüneli:** Projeksiyon yalnızca işlem yapılan basamağı veya soruyu aydınlatır; diğer alanları karartır. Sayı doğrusu ve dinamik 10'luk çerçeve izdüşümüyle sayı hissi görselleştirilir. |
-| **Görme Engeli & Az Gören** | Sembolleri görememe, kâğıttaki koordinatı kaybetme | **Yüksek Kontrast & Ses/Haptik Dönüt:** Az görenler için siyah zemin üzerine sarı/neon projeksiyon. Tam görme engeli için kabartma dokulu bloklar masaya konduğunda sistem bloğu tanır ve sesli yönlendirme yapar. |
-| **İşitme Engeli** | Sesli yönergeleri ve öğretmen komutlarını alamama | **Görsel Alt Yazı & Animasyonlu El:** Masanın sol/sağ köşesine projeksiyonla Türk İşaret Dili (TİD) matematik terimleri avatarı veya adım adım görsel oklar yansıtılır. |
-| **Fiziksel / İnce Motor Kısıtlılığı** | Kalem tutamama, kâğıdı sabitleyememe | **Temassız Jest & Geniş İşaretçi:** Kalem yerine masaya yerleştirilen iri, ergonomik geometrik takozlar veya el hareketleri (OpenCV el takibi) ile nesneleri "seçme ve sürükleme" imkânı. |
+**Tepeden Projeksiyon ve Bilgisayarlı Görü (Top-Down Computer Vision):**
 
----
+- Masanın üstüne konumlandırılmış bir mikro kamera (veya derinlik/ToF sensörü) ile mini LED projektör yer alır.
+- Masaya herhangi bir standart kâğıt, çalışma yaprağı veya düz beyaz zemin konur. Sistem masayı "etkileşimli bir akıllı yüzeye" çevirir.
 
-### Sistem Bileşenleri ve Donanım Mimarisi
+**Akıllı İşaretçi / Kalem:**
 
-* **Gövde & Stand:** Alüminyum sigma profil veya 3D baskı parçalardan oluşan, masaya mengeneyle sabitlenebilen "L" veya "T" tipi tepe askı kolu (yaklaşık 50–65 cm yükseklik).
-* **Görüntüleme:**
-* 1 adet geniş açılı USB Web Kamerası (1080p, 30 FPS).
-* 1 adet mini LED projeksiyon (HDMI bağlantılı, en az 200–300 ANSI lümen).
+- Öğrencinin elinde tuttuğu, ucu pasif renkli/IR ledli veya dokunmatik uçlu ergonomik bir aparat. Öğrenci yüzeye dokunduğunda kamera koordinatı algılar.
 
+**Görsel ve Zamansal Somutlaştırma (Dynamic Scaffolding):**
 
-* **İşlem Birimi:** Python ortamını çalıştırabilecek standart bir dizüstü bilgisayar, mini PC veya Raspberry Pi 5.
-* **Ses & Titreşim:** Mini masa hoparlörü ve kaba motor kısıtlılığı olanlar için bileğe takılabilen Bluetooth/kablolu minik titreşimli onay pedi.
+- **Diskalkuli için Sayı Hissiyatı:** Öğrenci masaya "4" yazdığında veya 4 nesne koyduğunda, projektör nesnelerin altına dinamik ışık halkaları, sayı doğrusu yolları veya 10'luk çerçeve (ten-frame) izdüşümleri yansıtır.
+- **İşlem Yolu Rehberliği:** Çok basamaklı toplama veya eldeli çıkarma işlemlerinde öğrencinin sıradaki adıma odaklanabilmesi için sadece işlem yapılan basamağı ışıkla vurgular (tünel görüş desteği — DEHB ve odak problemi için kritik).
+- **Hata Analizli Yapay Zekâ Asistanı:** Öğrenci bir işlem adımı atlarsa sistem "Yanlış" demek yerine, eksik parçayı görsel animasyonla (örneğin eldenin onlar basamağına kaydığı bir ışık akışı) fiziksel kâğıdın üzerine yansıtır.
 
----
+## 2. Maarif Modeli ile Pedagojik Uyum
 
-### 1.5 Aylık (6 Haftalık) İcraat Takvimi
+- **Kademeli İskele Kurma (Scaffolding):** Maarif Modeli'nin beceri temelli yapısında yer alan "öğrenciye ihtiyacı kadar destek verme" ilkesine tam uyar. Öğrenci konuyu kavradıkça masadaki görsel ipuçları ve ışıklı rehberler dinamik olarak azalır.
+- **Kaygı Azaltma ve Öz Düzenleme:** Matematik kaygısı yüksek olan özel gereksinimli bireylerde, hata yapma korkusunu "ışıkla yönlendirilen bir keşif oyununa" dönüştürür.
+- **Doğal Çalışma Alışkanlığı:** Tablet ekranına dokunmak yerine kâğıt-kalem ve fiziksel nesnelerle çalışmayı teşvik ederek el-göz koordinasyonunu ve motor becerileri destekler.
 
-* Hafta 1: Mekanik Tasarım ve Kalibrasyon
-Tepe askı profilinin montajı ve 3D parçaların basılması. Projeksiyon ile kameranın masa yüzeyine homografi (perspektif eşleme) kalibrasyonunun OpenCV ile tamamlanması. Masada tıklanan/görülen noktanın projeksiyonda piksel piksel aynı yere denk gelmesi sağlanır.
+## 3. İcraata Geçirme ve Prototipleme Adımları
 
+**Donanım Katmanı:**
 
-* Hafta 2: Görüntü İşleme ve Takip Motoru
-MediaPipe / OpenCV ile renkli işaretçi, el ucu veya özel işaretli (ArUco / AprilTag) fiziksel blokların tespiti. Öğrencinin masaya koyduğu nesnelerin koordinatlarının anlık üretilmesi.
+- Masanın üstüne yerleştirilecek hafif bir alüminyum/profil kol aparatı.
+- Geniş açılı bir USB kamera veya Raspberry Pi Camera Modülü.
+- Küçük bir mini pico LED projektör.
 
+**Yazılım & Algoritma:**
 
-* Hafta 3: Maarif Modeli Matematik Kazanım Arayüzü
-Pygame veya Kivy üzerinde 3 ana modülün kodlanması: (1) Doğal Sayılarda Ritmik Sayma ve Sayı Doğrusu, (2) Basamak Değeri & Eldeli Toplama Yolu, (3) Kesirler ve Şekil Geometrisi.
+- Görüntü İşleme: OpenCV tabanlı yüzey kalibrasyonu ve parmak/kalem ucu takibi.
+- Model Entegrasyonu: Masadaki el yazısını veya manipülatifleri tanımak için hafif bir nesne algılama (YOLOv8 nano) ve OCR modeli.
+- Arayüz/Projeksiyon: Python tabanlı (ör. Pygame/Kivy) bir projektör yansıtma arayüzü ile kâğıt üzerindeki koordinatlara tam oturan grafikler.
 
+**Özel Eğitim Müfredatı:**
 
-* Hafta 4: Erişilebilirlik Eklentileri
-Tüm modüllere 4 farklı erişilebilirlik profilinin eklenmesi (Yüksek Kontrast Modu, TİD İşaret Dili Destek Penceresi, Sesli Betimleme/Yönerge Modülü, DEHB Odak Işığı Modu).
-
-
-* Hafta 5: Saha / Pilot Test ve Hata İyileştirme
-Özel eğitim öğretmenleri veya rehberlik servisiyle birlikte test sürüşü. Işık parlaklığı, ses gecikmesi ve el takibi hassasiyetinin gerçek masa koşullarında ayarlanması.
-
-
-* Hafta 6: Nihai Entegrasyon, Rapor ve Sunum
-Sistem kablolamasının düzenlenmesi, modüler taşıma çantasına sığacak hale getirilmesi, Maarif Modeli kazanım eşleştirme tablosunun ve tanıtım videosunun hazırlanması.
-
-
----
-
-### Hızlı Geliştirme İçin Teknik Kısayollar (Riskleri Sıfırlama)
-
-1. **OCR / Ağır Yapay Zekâ Eğitimi Yapmayın:** Öğrencinin masaya elle yazdığı kötü yazıyı canlı okumaya çalışmak 1.5 ayı tüketir. Bunun yerine blokların/kartların altına **ArUco kodları** veya parlak renkli etiketler koyun; OpenCV tek satırda milisaniyeler içinde hatasız tanır.
-2. **Kamera-Projeksiyon Eşlemesi (Homografi):** Projeksiyonun masaya yansıttığı 4 köşe noktasına kamerayla bakıp `cv2.findHomography` fonksiyonuyla dönüşüm matrisini alın. Bu sayede fiziksel masadaki herhangi bir nesnenin üstüne sıfır kaymayla grafik bindirilir.
-3. **Müfredat Kapsamını 3 Somut Görevle Sınırlayın:** Yarışma veya sergi jürisi 50 tane yarım özellik yerine kusursuz çalışan 3 senaryoyu görmek ister:
-* **Görev 1 (Diskalkuli/DEHB):** 2 basamaklı toplama işleminde eldenin kâğıt üzerinde ışık huzmesiyle komşu basamağa akması.
-* **Görev 2 (Az Gören/İşitme):** 3D basılmış üçgen/kare blokların masaya konduğu anda kenarlarının neon ışıkla belirip çevresinin ve alan formülünün ekranda/masada işaret dili + sesle anlatılması.
-* **Görev 3 (Fiziksel Engel):** Masaya dokunmadan parmak havada tutularak kesir parçalarının ışıkla birleştirilmesi.
+- Basamak kavramı, eldenin mantığı, kesirlerin modellenmesi ve geometrik şekillerin alan-çevre sınırlarının kâğıt üzerinde ışıkla canlandırıldığı 5 temel modül hazırlanması.

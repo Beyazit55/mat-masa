@@ -12,7 +12,8 @@ orada yapılan değişiklikler buraya kendiliğinden gelmez.
 | [malzeme_listesi.csv](malzeme_listesi.csv) | Fiyatlı malzeme listesi |
 | [tid_cekim_listesi.csv](tid_cekim_listesi.csv) | Türk İşaret Dili video klip çekim listesi (57 klip) |
 | [ir_kalem.md](ir_kalem.md) | IR kalem yapım talimatı |
-| [ilk_fikir_mat_vizor.md](ilk_fikir_mat_vizor.md) | Projenin çıkış noktası olan ilk "Mat-Vizör & Akıllı Kalem" fikir metni |
+| [ilk_fikir_kapsayici_mat_masa.md](ilk_fikir_kapsayici_mat_masa.md) | Çıkış fikri 1: "Kapsayıcı Mat-Masa" (modüler gövde, erişilebilirlik profilleri) |
+| [ilk_fikir_mat_vizor.md](ilk_fikir_mat_vizor.md) | Çıkış fikri 2: "Mat-Vizör & Akıllı Kalem" (kalem, azalan destek) |
 
 3D baskı parçaları [../parcalar/](../parcalar/README.md), web prototipi
 [../web/index.html](../web/index.html) içindedir.
