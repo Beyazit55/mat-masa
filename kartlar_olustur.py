@@ -67,6 +67,36 @@ def main():
     pdf = klasor / "kartlar.pdf"
     sayfalar[0].save(pdf, save_all=True, append_images=sayfalar[1:], resolution=DPI)
     print(f"{len(kartlar)} kart, {len(sayfalar)} sayfa: {pdf}")
+    sekil_kartlari(klasor)
+
+
+def sekil_kartlari(klasor):
+    """Görev 2'nin şekil kartları: her şekil bir A4 sayfada, gerçek boyutta.
+
+    Şekli çizgisinden kesip kartona yapıştırın. Ortadaki işaret 4 cm olmalı;
+    baskıdan sonra cetvelle kontrol edin.
+    """
+    from ayarlar import SEKIL_ISARET_CM, SEKILLER
+    cm = 10 * MM
+    sayfalar = []
+    for kimlik, (ad, koseler) in SEKILLER.items():
+        sayfa = np.full((A4[1], A4[0]), 255, np.uint8)
+        merkez = np.array([A4[0] / 2, A4[1] / 2 - 2 * cm])
+        noktalar = np.array([merkez + np.array(k) * cm for k in koseler], np.int32)
+        cv2.polylines(sayfa, [noktalar], True, 0, 8, cv2.LINE_AA)
+        kenar = int(SEKIL_ISARET_CM * cm)
+        x0, y0 = int(merkez[0] - kenar / 2), int(merkez[1] - kenar / 2)
+        sayfa[y0:y0 + kenar, x0:x0 + kenar] = cv2.aruco.generateImageMarker(sozluk(), kimlik, kenar)
+        # Türkçe karakterleri OpenCV yazamadığı için başlık ASCII
+        baslik = ad.translate(str.maketrans("ıİşŞğĞüÜöÖçÇ", "iIsSgGuUoOcC"))
+        cv2.putText(sayfa, f"{baslik}  (#{kimlik})", (int(2 * cm), A4[1] - int(4 * cm)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 3, 0, 6, cv2.LINE_AA)
+        cv2.putText(sayfa, "Kalin cizgiden kesin. Ortadaki isaret 4 cm olmali.",
+                    (int(2 * cm), A4[1] - int(2.5 * cm)), cv2.FONT_HERSHEY_SIMPLEX, 1.6, 90, 3, cv2.LINE_AA)
+        sayfalar.append(Image.fromarray(sayfa))
+    pdf = klasor / "sekiller.pdf"
+    sayfalar[0].save(pdf, save_all=True, append_images=sayfalar[1:], resolution=DPI)
+    print(f"{len(sayfalar)} şekil kartı: {pdf}")
 
 
 if __name__ == "__main__":

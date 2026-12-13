@@ -14,7 +14,7 @@ geliştirilmektedir.
 | --- | --- | --- |
 | 1 | Kart tanıma, sayı okuma, kalibrasyon | Yazılım hazır, gerçek kamerayla test bekliyor |
 | 2 | IR kalem, parmakla seçim | Yazılım hazır, kalem yapımı bekliyor |
-| 3 | Görev motoru ve üç görev | — |
+| 3 | Görev motoru ve üç görev | Yazılım hazır, kamerayla test bekliyor |
 | 4 | Erişilebilirlik profilleri, azalan destek | — |
 | 5 | Ölçümler ve pilot test | — |
 | 6 | Rapor ve sunum | — |
@@ -87,6 +87,31 @@ Birden çok kameranız varsa `--kamera 1` ile diğerini seçin. Çıkış: `q`.
 `d` tuşu kameranın ne gördüğünü ayrı pencerede gösterir. Kamera veya projektör
 yerinden oynarsa kalibrasyonu tekrarlayın.
 
+## 3. hafta: üç görev
+
+```
+python hafta3_demo.py --onizleme --girdi fare            # Görev 1 (rakam kartları)
+python hafta3_demo.py --onizleme --girdi fare --gorev 2  # şekil kartı gerekir
+python hafta3_demo.py --onizleme --girdi fare --gorev 3  # kart gerekmez
+```
+
+| Görev | Masada | Nasıl oynanır |
+| --- | --- | --- |
+| 1. Eldeli toplama | İki satır rakam kartı | Sonuç kartını ışıklı kutuya koy; sistem basamak basamak ilerler |
+| 2. Çevre ve alan | Bir şekil kartı (`kartlar/sekiller.pdf`) | Kenarlar sırayla yanar; çevreyi, sonra alanı seçeneklerden seç |
+| 3. Kesir | Hiçbir şey | Parçayı seç, uygun boşluğun üzerinde beklet; 1/3 hiçbir boşluğa uymaz |
+
+Seçim, parmağı (veya fareyi) hedefin üzerinde bekleterek ya da kalemle
+dokunarak yapılır. Tuşlar: `1` `2` `3` görev seç · `n` sonraki · `r` yeniden
+başlat · `o` odak ışığı · `k` yüksek kontrast · `+` / `-` ipucu düzeyi.
+
+Her oturum `oturumlar/` klasörüne CSV olarak yazılır: saat, görev, olay,
+adım, ipucu düzeyi ve adım süresi. Süreç odaklı değerlendirme ve rapordaki
+Tablo 3 bu kayıttan doldurulur.
+
+**Azalan destek:** İlk denemede doğru yapılan 3 adımda ipucu düzeyi bir
+azalır; aynı adımda 2 kez takılınca bir artar (`gorev_motoru.Destek`).
+
 ## Testler
 
 Kamera gerektirmez:
@@ -94,6 +119,7 @@ Kamera gerektirmez:
 ```
 python testler/test_sentetik.py   # kart tanıma, sayı okuma, kalibrasyon
 python testler/test_hafta2.py     # kalem, bas/sürükle/bırak, bekletme
+python testler/test_hafta3.py     # görev motoru, azalan destek, üç görev
 ```
 
 ## Donanım
@@ -113,21 +139,25 @@ python testler/test_hafta2.py     # kalem, bas/sürükle/bırak, bekletme
 | `el_takibi.py` | 2 | İşaret parmağı ucu (MediaPipe) |
 | `masa_durumu.py` | 3 | Titreşimsiz kart listesi, satırlara ayırma, sayı okuma |
 | `bekletme.py` | 4 | Bekleterek seçim (temassız seçim profili) |
+| `gorev_motoru.py` | 4 | Girdi/çıktı, azalan destek, oturum kaydı, görev geçişi |
+| `gorevler/` | 4 | Eldeli toplama, çevre-alan, kesir |
 | `sunum.py` | 5 | Projektöre veya önizleme penceresine çizim |
-| `hafta1_demo.py`, `hafta2_demo.py` | — | Haftalık teslim ölçütü demoları |
-| `kartlar_olustur.py` | — | Basılacak kart PDF'i |
+| `hafta1_demo.py` … `hafta3_demo.py` | — | Haftalık teslim ölçütü demoları |
+| `kartlar_olustur.py` | — | Basılacak rakam ve şekil kartı PDF'leri |
 
 ## Kart kimlikleri
 
 | Kimlik | Anlamı |
 | --- | --- |
 | 0–39 | Rakam kartları: rakam = kimlik % 10 |
-| 40–95 | Boş: onluk çubuğu, kesir parçası, geometrik blok için ayrıldı |
+| 40–59, 63–95 | Boş: ileride eklenecek parçalar için ayrıldı |
+| 60–62 | Şekil kartları: kare 10x10, dikdörtgen 12x6, dik üçgen 12-16-20 cm |
 | 96–99 | Kalibrasyon işaretleri (yansıtılır, basılmaz) |
 
 ## Bilinen sınırlar
 
-- Ekrandaki yazılar Türkçe karakter içermez (OpenCV yazı tipi kısıtı).
-  Türkçe yazı ve ses, Pygame'e geçilince eklenecek.
+- Türkçe yazı, sistemdeki Arial veya DejaVu yazı tipiyle çizilir; ikisi de
+  yoksa harfler ASCII karşılıklarına çevrilir. Sesli yönerge şimdilik yalnız
+  web prototipinde var.
 - Kalem algılama, projektörün beyaz yansıttığı geniş alanlarda yanılabilir;
   büyük parlak alanlar boyut filtresiyle elenir.

@@ -40,8 +40,24 @@ def sozluk():
     return cv2.aruco.getPredefinedDictionary(SOZLUK_TURU)
 
 
+# --- Şekil kartları (Görev 2: çevre ve alan) --------------------------------
+# Her şekil kartının ortasında ŞEKİL_ISARET_CM kenarlı bir ArUco işareti vardır.
+# Köşeler, işaretin merkezine göre santimetre cinsinden; x sağa, y aşağı
+# (işaretin kendi kenarlarına göre). Kartlar kartlar_olustur.py ile gerçek
+# boyutta basılır.
+SEKIL_ISARET_CM = 4.0
+SEKILLER = {
+    60: ("kare", [(-5, -5), (5, -5), (5, 5), (-5, 5)]),
+    61: ("dikdörtgen", [(-6, -3), (6, -3), (6, 3), (-6, 3)]),
+    # 12-16-20 cm dik üçgen; işaret iç teğet çemberin merkezinde (r = 4 cm)
+    62: ("dik üçgen", [(-4, 4), (12, 4), (-4, -8)]),
+}
+
+
 def kart_tanimi(kimlik):
     """Kimliğe karşılık gelen (tür, değer) çiftini döndürür; tanımsızsa None."""
     if 0 <= kimlik < RAKAM_KOPYA_SAYISI * 10:
         return ("rakam", kimlik % 10)
+    if kimlik in SEKILLER:
+        return ("sekil", kimlik)
     return None
