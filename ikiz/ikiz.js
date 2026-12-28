@@ -362,7 +362,7 @@ async function kameraAc(id) {
     video.srcObject = akis; await video.play(); uyar('');
     const cihaz = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'), simdiki = akis.getVideoTracks()[0].getSettings().deviceId;
     $('kam-sec').replaceChildren(...cihaz.map((d, i) => Object.assign(document.createElement('option'), {value: d.deviceId, textContent: d.label || 'Kamera ' + (i + 1), selected: d.deviceId === simdiki})));
-  } catch (e) { akis = null; uyar('Webcam açılamadı. Claude içindeki sayfalar kameraya erişemez; GitHub\'dan indirdiğiniz klasörde ikiz/index.html dosyasını Chrome ile açın ve kamera iznini verin. Kamerayı başka bir program kullanıyorsa kapatın.'); }
+  } catch (e) { akis = null; uyar('Kamera açılamadı. Claude içindeki sayfalar kameraya erişemez; GitHub\'dan indirdiğiniz klasörde ikiz/index.html dosyasını Chrome ile açın ve kamera iznini verin. Kamerayı başka bir program kullanıyorsa kapatın.'); }
 }
 function kameraAdim() {
   if (!akis || video.readyState < 2) return;
@@ -393,10 +393,10 @@ function kaynakSec(k) {
   document.querySelectorAll('[data-kaynak]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kaynak === k));
   document.querySelectorAll('[data-sim]').forEach(b => b.hidden = k !== 'sim');
   $('k-canli').hidden = k === 'sim'; $('canli-kamera').hidden = k !== 'kamera'; $('canli-python').hidden = k !== 'python';
-  $('goz-ad').textContent = {sim: 'Sanal webcam\'in gördüğü', kamera: 'Gerçek webcam', python: 'Python\'dan gelen konumlar (görüntü aktarılmaz)'}[k];
+  $('goz-ad').textContent = {sim: 'Sanal webcam\'in gördüğü', kamera: 'Gerçek kamera', python: 'Python\'dan gelen konumlar (görüntü aktarılmaz)'}[k];
   $('o-hata-ad').parentNode.hidden = k !== 'sim'; $('o-alan').hidden = k !== 'sim'; alanCizgi.visible = k === 'sim';
   sec(null);
-  if (k === 'sim') duzenKur(1); else { bosalt(); yansit([]); gc.fillStyle = '#0c1116'; gc.fillRect(0, 0, gozCan.width, gozCan.height); ekranYenile(); yonerge(k === 'kamera' ? 'Webcam\'i açın ve kartları masaya koyun.' : 'Python yayını bekleniyor.'); olculer({gor: [], toplam: null, ms: null}); }
+  if (k === 'sim') duzenKur(1); else { bosalt(); yansit([]); gc.fillStyle = '#0c1116'; gc.fillRect(0, 0, gozCan.width, gozCan.height); ekranYenile(); yonerge(k === 'kamera' ? 'Kamerayı açın ve kâğıdı kameraya gösterin.' : 'Python yayını bekleniyor.'); olculer({gor: [], toplam: null, ms: null}); }
 }
 
 /* ---------- yükseklik denemesi ---------- */

@@ -40,8 +40,8 @@ prototipindeki tanıma koduyla okur; yükseklik, eğim, görüş açısı ve ı�
 değiştirip hangi kurulumun çalışacağını denersiniz. Üç kaynağı vardır:
 
 - **Simülasyon:** donanım gerekmez.
-- **Webcam'den canlı:** `ikiz/index.html` dosyasını Chrome ile açın (çift tıklayın),
-  kamera iznini verin. Basılı kâğıtlar kameraya görününce ikizde de belirir.
+- **Kameradan canlı:** `ikiz/index.html` dosyasını Chrome ile açın (çift tıklayın),
+  kamera iznini verin. Dizüstünün kendi kamerası yeter; basılı kâğıtlar kameraya görününce ikizde de belirir.
 - **Python'dan canlı:** `--ikiz` seçeneğiyle açılan
   `http://localhost:8770/ikiz/?canli=python`. Yalnız bu bilgisayardan erişilir;
   kamera görüntüsü gönderilmez, yalnız kart konumları gider.

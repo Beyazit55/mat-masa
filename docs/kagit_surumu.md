@@ -52,12 +52,14 @@ python hafta3_demo.py --onizleme --girdi isaretci --ikiz
 
 ## En kolay yol: kâğıtları dijital ikizde göstermek
 
-Python, koli ve 3D baskı gerekmez; basılı kâğıt ve webcam yeter.
+Python, koli, webcam ve 3D baskı gerekmez; basılı kâğıt ve bilgisayarın kendi kamerası yeter.
 
 1. GitHub'da **Code → Download ZIP** ile projeyi indirin ve klasöre çıkarın.
 2. `ikiz/index.html` dosyasını Chrome ile açın.
-3. **Webcam'den canlı** sekmesinde **Webcam'i aç** düğmesine basın ve izin verin.
-4. Webcam'i kâğıda tepeden baktırın. Kart, şekil, kesir seti, işaretçi ve ölçüm sayfası ikizde aynı yerde belirir.
+3. **Kameradan canlı** sekmesinde **Kamerayı aç** düğmesine basın ve izin verin.
+4. Kâğıdı kameraya yüzü dönük, 50–60 cm uzakta ve düz tutun. Parmağınız siyah karelerin üstüne gelmesin. Kart, şekil, kesir seti, işaretçi ve ölçüm sayfası ikizde aynı yerde belirir.
+
+Birden çok kartla çalışırken işlem altlığını mukavvaya yapıştırıp kameranın karşısına dik dayayın; kartları hamur yapıştırıcı veya katlanmış bantla üstüne tutturun. Böylece elleriniz boş kalır ve kartları yer değiştirebilirsiniz.
 
 İşlem altlığının üstünde işaret yoktur; ikizde altlık değil, üstüne koyduğunuz kartlar görünür. Görevleri ipucu düzeyleriyle oynamak için aynı yolla `web/index.html` dosyasını açın.
 

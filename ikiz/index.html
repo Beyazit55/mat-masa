@@ -39,7 +39,7 @@ h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.05;letter-spacing:-.0
   <div><h1>Mat-Masa dijital ikizi</h1><p>Aynı masa, aynı kartlar, aynı tanıma kodu</p></div>
   <div class="seg" role="group" aria-label="Veri kaynağı">
     <button data-kaynak="sim" aria-pressed="true">Simülasyon</button>
-    <button data-kaynak="kamera" aria-pressed="false">Webcam'den canlı</button>
+    <button data-kaynak="kamera" aria-pressed="false">Kameradan canlı</button>
     <button data-kaynak="python" aria-pressed="false">Python'dan canlı</button>
   </div>
 </header>
@@ -129,8 +129,8 @@ code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-ra
     </section>
     <section class="kart" id="k-canli" hidden>
       <h2>Canlı eşitleme</h2>
-      <div id="canli-kamera"><button id="b-kam">Webcam'i aç</button> <select id="kam-sec" aria-label="Kamera"></select>
-        <p class="not">Webcam masaya tepeden bakmalı. Kart konumları, basılı işaretin bilinen boyundan hesaplanır.</p></div>
+      <div id="canli-kamera"><button id="b-kam">Kamerayı aç</button> <select id="kam-sec" aria-label="Kamera"></select>
+        <p class="not">Kâğıdı bilgisayarın kamerasına düz tutun ya da webcam'i masaya tepeden baktırın. Parmağınız siyah karelerin üstüne gelmesin.</p></div>
       <div id="canli-python"><p style="margin:0" id="py-durum">Bağlantı bekleniyor…</p>
         <p class="not">Proje klasöründe çalıştırın: <code>python hafta3_demo.py --onizleme --girdi isaretci --ikiz</code></p></div>
     </section>
