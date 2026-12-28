@@ -205,10 +205,10 @@ def islem_altligi(yol):
         for j in range(3):
             s.kutu(x0 + j * kg, y0 + r * kh, kg, kh, kal=.3, renk=ACIK, kesik=(2, 2) if r < 2 else None)
     s.cizgi(x0 - 4, y0 + 2 * kh, x0 + 3 * kg + 4, y0 + 2 * kh, 1.2)
-    s.yazi("+", 6.5, y0 + 1.5 * kh + 5, 30, kalin=True)
+    s.yazi("+", 8.8, y0 + 1.5 * kh + 3, 20, kalin=True)   # yazıcıların basamadığı 5 mm kenarın içinde kalsın
     s.yazi("SONUÇ", x0 + 1.5 * kg, y0 + 3 * kh + 8, 10, kalin=True)
     s.yazi("Kartları kutuların ortasına, düz koyun. Sonuç birler basamağından başlar.", G / 2, y0 + 3 * kh + 15, 9, renk=GRI)
-    s.alt_bilgi("Kesmeyin; kameranın altına yapıştırın")
+    s.alt_bilgi("Kesmeyin; mukavvaya yapıştırın")
     s.bitir()
     s.kaydet()
 
@@ -306,13 +306,68 @@ def koli_standi(yol):
 def olcum_sayfasi(yol):
     s = Sayfa(yol, "Ölçüm sayfası")
     s.yazi("ÖLÇÜM SAYFASI · olcum.py için", G / 2, 14, 12, kalin=True)
-    s.yazi("Kesmeyin, buruşturmayın. Düz bir zemine bantlayıp kameranın altına koyun.", G / 2, 21, 9)
+    s.yazi("Kesmeyin, buruşturmayın. Mukavvaya yapıştırıp kameraya düz gösterin.", G / 2, 21, 9)
     ax, ay = OLCUM_ARALIK_MM
     x0, y0 = G / 2 - ax, 52
     for i, k in enumerate(OLCUM_IDLERI):
         s.isaret(k, x0 + (i % 3) * ax, y0 + (i // 3) * ay, KUCUK_ISARET_MM)
         s.yazi(f"#{k}", x0 + (i % 3) * ax, y0 + (i // 3) * ay + 20, 7, renk=GRI)
     s.alt_bilgi("İşaret merkezleri arası 60 mm (yatay) ve 62 mm (dikey)")
+    s.bitir()
+    s.kaydet()
+
+
+# Bilgisayar kamerasıyla kullanım için gerekenler: (dosya, ad, ne yapılacak)
+BASKI = [("1_kesilecekler/01_rakam_kartlari", "Rakam kartları (40 kart)", "Mukavvaya yapıştır, gri çizgiden kes"),
+         ("1_kesilecekler/04_islem_altligi", "İşlem altlığı", "Mukavvaya yapıştır, kesme"),
+         ("1_kesilecekler/03_kesir_seti", "Kesir seti", "İlk sayfa altlık, kesme; öbür ikisini kes"),
+         ("1_kesilecekler/02_sekil_kartlari", "Kare, dikdörtgen, dik üçgen", "Kalın çizgiden kes"),
+         ("1_kesilecekler/05_kagit_isaretci", "Kâğıt işaretçi (2 adet)", "Mukavvaya yapıştır, kes"),
+         ("1_kesilecekler/07_olcum_sayfasi", "Ölçüm sayfası", "Mukavvaya yapıştır, kesme"),
+         ("2_formlar/01_olcum_kayit_formu", "Ölçüm kayıt formu", "Ölçerken elle doldur")]
+
+
+def kapak(yol, satirlar, toplam):
+    """Baskı dosyasının ilk sayfası: ayarlar, sayfa listesi, ilk deneme."""
+    s = Sayfa(yol, "Mat-Masa baskı dosyası")
+    s.yazi("Mat-Masa baskı dosyası", 15, 24, 20, kalin=True, hiza="sol")
+    s.yazi(f"{toplam} sayfa · A4 · siyah beyaz", 15, 32, 11, renk=GRI, hiza="sol")
+
+    def bolum(baslik, y):
+        s.yazi(baslik, 15, y, 13, kalin=True, hiza="sol")
+
+    def maddeler(liste, y, no=False):
+        for i, m in enumerate(liste, 1):
+            s.yazi(f"{i}." if no else "•", 17, y, 11, hiza="sol")
+            s.yazi(m, 24, y, 11, hiza="sol")
+            y += 7.5
+        return y
+
+    bolum("Yazdırma ayarları", 46)
+    y = maddeler(["Kâğıt: A4, mat. Parlak veya fotoğraf kâğıdı kullanmayın.",
+                  "Ölçek: %100 ya da \"Gerçek boyut\". \"Sayfaya sığdır\" kapalı olsun.",
+                  "Tek yüze basın. Mürekkep tasarrufu kapalı olsun; siyahlar koyu çıkmalı.",
+                  "Bu sayfanın altındaki çizgiyi cetvelle ölçün: 5 cm olmalı."], 54)
+    y += 7
+    bolum("Sayfalar", y)
+    y += 4
+    for a, b, c, kalin in [("Sayfa", "Ne", "Ne yapılacak", True)] + [(*t, False) for t in satirlar]:
+        s.kutu(15, y, 180, 9, kal=.2, renk=GRI, dolgu=Color(.93, .93, .93) if kalin else None)
+        s.yazi(a, 18, y + 6.1, 10, kalin=kalin, hiza="sol")
+        s.yazi(b, 38, y + 6.1, 10, kalin=kalin, hiza="sol")
+        s.yazi(c, 103, y + 6.1, 10, kalin=kalin, hiza="sol")
+        y += 9
+    y += 11
+    bolum("Keserken", y)
+    y = maddeler(["Siyah karenin çevresindeki beyaz boşluğu kesmeyin; kamera kareyi onunla bulur.",
+                  "Siyah karelerin üstüne yazı yazmayın, bant yapıştırmayın."], y + 8)
+    y += 7
+    bolum("İlk deneme", y)
+    maddeler(["GitHub'dan projeyi indirin, ikiz/index.html dosyasını Chrome ile açın.",
+              "\"Kameradan canlı\" ve \"Kamerayı aç\" düğmelerine basın, izin verin.",
+              "Bir rakam kartını kameraya 50–60 cm uzaktan düz tutun; ikizde belirmeli.",
+              "Altlığı kameranın karşısına dik dayayın, kartlarla 47 + 38 dizin."], y + 8, no=True)
+    s.alt_bilgi("Kısa deneme için 1–6. sayfaları basmak yeter")
     s.bitir()
     s.kaydet()
 
@@ -329,10 +384,23 @@ def main():
         f(yol)
         print(yol.relative_to(KLASOR))
     try:
-        from pypdf import PdfWriter
+        from pypdf import PdfReader, PdfWriter
     except ImportError:
         print("Tek dosya için: pip install pypdf")
         return
+    satirlar, n = [], 2
+    for dosya, ad, is_ in BASKI:
+        k = len(PdfReader(str(KLASOR / f"{dosya}.pdf")).pages)
+        satirlar.append((f"{n}–{n + k - 1}" if k > 1 else str(n), ad, is_))
+        n += k
+    gecici = KLASOR / "_kapak.pdf"
+    kapak(gecici, satirlar, n - 1)
+    b = PdfWriter()
+    for p in [gecici] + [KLASOR / f"{dosya}.pdf" for dosya, _, _ in BASKI]:
+        b.append(str(p))
+    b.write(str(KLASOR / "BASKI_DOSYASI.pdf"))
+    gecici.unlink()
+    print(f"BASKI_DOSYASI.pdf ({len(b.pages)} sayfa)")
     w = PdfWriter()
     for p in sorted((KLASOR / "1_kesilecekler").glob("*.pdf")) + sorted((KLASOR / "2_formlar").glob("*.pdf")):
         w.append(str(p))

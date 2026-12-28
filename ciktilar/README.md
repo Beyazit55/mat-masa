@@ -4,7 +4,11 @@ Kâğıt sürümü için basılacak her şey burada. Sayfaların tamamı A4'tür
 
 **Basmadan önce:** Ölçek **%100** ("Gerçek boyut") olsun, "Sayfaya sığdır" kapalı olsun. Bir sayfa basıp 5 cm çizgisini cetvelle ölçün. Tek yüze, mat kâğıda, siyah beyaz basmak yeterlidir.
 
-`HEPSI_TEK_DOSYA.pdf` ilk iki klasörü tek dosyada toplar.
+## Yalnız bunu basın: BASKI_DOSYASI.pdf
+
+Bilgisayarın kendi kamerasıyla kullanım için gereken her şey, 16 sayfa. İlk sayfası yazdırma ayarlarını ve ne kesileceğini anlatır. Kısa deneme için 1–6. sayfalar yeter.
+
+`HEPSI_TEK_DOSYA.pdf` koli standını ve izin formlarını da içerir; şimdi gerekmez.
 
 ## 1_kesilecekler: masa için
 
@@ -18,7 +22,7 @@ Kâğıt sürümü için basılacak her şey burada. Sayfaların tamamı A4'tür
 | 06_koli_kamera_standi | 2 | Delik şablonu ve yapılış | Yeni; 3D baskı kolun yerine |
 | 07_olcum_sayfasi | 1 | `olcum.py` için | Yeni |
 
-Önce 01, 04, 05, 06 ve 07 numaralıları basın; bunlarla Görev 1 ve ölçümler yapılır.
+06 yalnız ayrı webcam'i tepeye sabitlemek içindir; bilgisayar kamerasıyla gerekmez.
 
 ## 2_formlar
 

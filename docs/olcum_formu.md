@@ -7,13 +7,13 @@ Bu formu ekip doldurur; katılımcı gerekmez. Sayılar gerçek kamerayla ölç�
 | Bilgi | Değer&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 | --- | --- |
 | Tarih ve ölçen kişi | |
-| Webcam modeli, çözünürlük | |
-| Mercek yüksekliği (cm) | |
+| Kamera (bilgisayar modeli), çözünürlük | |
+| Kamera ile kâğıt arası (cm) | |
 | Bilgisayar (işlemci) | |
 | 5 cm çizgisi cetvelle kaç mm? | |
 | Kurulum süresi, üç deneme (dk) | |
 
-## A. Otomatik ölçüm (olcum.py, 07 numaralı sayfa)
+## A. Otomatik ölçüm (olcum.py, ölçüm sayfasıyla)
 
 Her tekrarda sayfayı kaldırıp yeniden koyun. Işığı telefonun lüks ölçer uygulamasıyla ölçün.
 

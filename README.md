@@ -23,7 +23,8 @@ Ayrıntı, eksikler ve plan: [docs/durum_raporu.md](docs/durum_raporu.md)
 
 ## Kâğıt sürümü (3D baskı ve projektör yok)
 
-Basılacak her şey [ciktilar/](ciktilar/README.md) klasöründedir. Kurulum:
+**Yazdırılacak dosya: [ciktilar/BASKI_DOSYASI.pdf](ciktilar/BASKI_DOSYASI.pdf)** (16 sayfa, %100 ölçek).
+Parçaların ayrı ayrı hâli [ciktilar/](ciktilar/README.md) klasöründedir. Kurulum:
 [docs/kagit_surumu.md](docs/kagit_surumu.md).
 
 ```
