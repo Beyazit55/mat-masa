@@ -196,6 +196,8 @@ Malzeme siparişi 1. haftadan önce verilmelidir; projektör ve IR LED'in gecikm
 
 **İlerleme (13 Aralık 2026):** 3. haftanın yazılımı tamamlandı. Görev motoru (azalan destek, CSV oturum kaydı) ve üç görev çalışıyor: eldeli toplama, çevre-alan, kesir. Görev 2 için şekil kartları (kare, dikdörtgen, 12-16-20 cm dik üçgen) basılmaya hazır. Ekrandaki Türkçe karakter sorunu giderildi. Ayrıca [web prototipi](https://claude.ai/artifact/E4dWVVFsJx6CGciUmrAqbW) ve [pilot test izin dosyası](https://claude.ai/artifact/RheYnNGpVushxP5Qjxoc2D) hazır. Kod: [Beyazit55/mat-masa](https://github.com/Beyazit55/mat-masa).
 
+**İlerleme (28 Aralık 2026):** 3D baskı ve projektör gerektirmeyen kâğıt sürümü hazırlandı: rakam ve şekil kartları, kesir seti, işlem altlığı, kâğıt işaretçi, koliden kamera standı ve ölçüm sayfası. Dijital ikiz ve teknik ölçüm aracı eklendi. Yazılım hâlâ yalnız yapay görüntüyle denendi; sıradaki iş gerçek kamerayla kurulum ve ölçüm. 2204-A başvurusu 4 Ocak 2027 saat 17.30'da kapanıyor.
+
 ## Riskler ve önlemler
 
 En büyük risk projektör parlaklığıdır; çünkü yazılımla düzeltilemez ve ancak 1. haftada, donanım elde olunca ölçülebilir.
@@ -208,7 +210,7 @@ En büyük risk projektör parlaklığıdır; çünkü yazılımla düzeltilemez
 | Kamera IR LED'i görmez | Kalem çalışmaz | Kamera seçilirken IR duyarlılığı denenir. Yedek plan: görünür renkli LED uç. |
 | El takibi yansıyan ışık altında kararsız | Görev 3 güvenilmez olur | Bekleme süresi ve hedef boyutu büyütülür. Yedek plan: iri ArUco'lu takozla seçim. |
 | Raspberry Pi 5 üzerinde kare hızı düşer | Gecikme, ışık nesnenin gerisinde kalır | Geliştirme ve gösterim dizüstüyle yapılır; Pi yalnızca yeterli hız ölçülürse kullanılır. |
-| Pilot test izinleri gecikir | 5. hafta boşa geçer | İzin süreci 1. haftada başlar. Yedek plan: testi yalnızca öğretmenlerle yapmak. |
+| Pilot test izinleri gecikir | 5. hafta boşa geçer | İzin süreci 1. haftada başlar. İzin çıkmazsa test yapılmaz, "Öneriler" bölümüne yazılır; öğretmenlerle yapılan çalışma da aynı izne bağlıdır. |
 | Kapsam genişler | Üç görev de yarım kalır | Yeni fikirler "Gelecek çalışma" listesine yazılır, takvime alınmaz. |
 
 ## Kapsam dışı ve gelecek çalışma

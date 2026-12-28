@@ -126,6 +126,6 @@ Her öğrenci oturumu için bir form doldurulur. Bu form veri toplama aracı ola
 - [ ] Proje bilgileri belgesinde kameranın görüntü kaydetmediği açıkça yazıldı
 - [ ] Fotoğraf çekilip çekilmeyeceğine karar verildi ve formlar buna göre güncellendi
 - [ ] Başvuru taahhütnamesi imzalandı
-- [ ] Yedek plan konuşuldu: izin zamanında çıkmazsa pilot test yalnız öğretmenlerle (uzman görüşü) yapılır
+- [ ] Yedek plan konuşuldu: izin zamanında çıkmazsa pilot test yapılmaz ve raporda "Öneriler" bölümüne yazılır (öğretmenlerle yapılan çalışma da aynı izni gerektirir)
 
 Kaynak: [MEB Araştırma Uygulama İzinleri Başvuru Sistemi](https://arastirmaizinleri.meb.gov.tr/), [TÜBİTAK başvuru yardım dokümanı](https://tubitak.gov.tr/sites/default/files/2025-09/4006_MEB_Arastirma_Uygulama_Izinleri_Basvuru_Yardim_Dokumani_2025.pdf), [MEB Tebliğler Dergisi, Temmuz 2024](https://dhgm.meb.gov.tr/tebligler-dergisi/2024/2800_Temmuz_2024.pdf).

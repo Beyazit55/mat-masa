@@ -15,9 +15,39 @@ geliştirilmektedir.
 | 1 | Kart tanıma, sayı okuma, kalibrasyon | Yazılım hazır, gerçek kamerayla test bekliyor |
 | 2 | IR kalem, parmakla seçim | Yazılım hazır, kalem yapımı bekliyor |
 | 3 | Görev motoru ve üç görev | Yazılım hazır, kamerayla test bekliyor |
-| 4 | Erişilebilirlik profilleri, azalan destek | — |
-| 5 | Ölçümler ve pilot test | — |
-| 6 | Rapor ve sunum | — |
+| 4 | Erişilebilirlik profilleri, azalan destek | Azalan destek hazır; sesli yönerge yalnız web'de, TİD klipleri yok |
+| 5 | Ölçümler ve pilot test | Ölçüm aracı hazır, veri yok; pilot test MEB iznine bağlı |
+| 6 | Rapor ve sunum | İskelet hazır |
+
+Ayrıntı, eksikler ve plan: [docs/durum_raporu.md](docs/durum_raporu.md)
+
+## Kâğıt sürümü (3D baskı ve projektör yok)
+
+Basılacak her şey [ciktilar/](ciktilar/README.md) klasöründedir. Kurulum:
+[docs/kagit_surumu.md](docs/kagit_surumu.md).
+
+```
+python hafta3_demo.py --onizleme --girdi isaretci          # üç görev, kâğıt işaretçi
+python hafta3_demo.py --onizleme --girdi isaretci --ikiz   # aynı anda dijital ikiz
+python olcum.py --kosul sinif                              # rapor için ölçüm
+python olcum.py --ozet                                     # tabloları yaz
+```
+
+## Dijital ikiz
+
+`ikiz/index.html` masayı üç boyutlu gösterir. Sanal webcam'in görüntüsünü web
+prototipindeki tanıma koduyla okur; yükseklik, eğim, görüş açısı ve ışığı
+değiştirip hangi kurulumun çalışacağını denersiniz. Üç kaynağı vardır:
+
+- **Simülasyon:** donanım gerekmez.
+- **Webcam'den canlı:** `python -m http.server 8000`, ardından
+  `http://localhost:8000/ikiz/`
+- **Python'dan canlı:** `--ikiz` seçeneğiyle açılan
+  `http://localhost:8770/ikiz/?canli=python`. Yalnız bu bilgisayardan erişilir;
+  kamera görüntüsü gönderilmez, yalnız kart konumları gider.
+
+Işık ve gürültü basitleştirilmiş bir modeldir. İkizin sayıları rapora bulgu
+olarak yazılmaz.
 
 ## Kurulum
 
@@ -101,6 +131,8 @@ python hafta3_demo.py --onizleme --girdi fare --gorev 3  # kart gerekmez
 | 2. Çevre ve alan | Bir şekil kartı (`kartlar/sekiller.pdf`) | Kenarlar sırayla yanar; çevreyi, sonra alanı seçeneklerden seç |
 | 3. Kesir | Hiçbir şey | Parçayı seç, uygun boşluğun üzerinde beklet; 1/3 hiçbir boşluğa uymaz |
 
+Kesir altlığı kameraya görününce Görev 3 kendiliğinden kâğıt parçalarla oynanır.
+
 Seçim, parmağı (veya fareyi) hedefin üzerinde bekleterek ya da kalemle
 dokunarak yapılır. Tuşlar: `1` `2` `3` görev seç · `n` sonraki · `r` yeniden
 başlat · `o` odak ışığı · `k` yüksek kontrast · `+` / `-` ipucu düzeyi.
@@ -120,6 +152,7 @@ Kamera gerektirmez:
 python testler/test_sentetik.py   # kart tanıma, sayı okuma, kalibrasyon
 python testler/test_hafta2.py     # kalem, bas/sürükle/bırak, bekletme
 python testler/test_hafta3.py     # görev motoru, azalan destek, üç görev
+python testler/test_kagit.py      # kesir seti, kâğıt işaretçi, ölçüm, ikiz yayını
 ```
 
 ## Donanım
@@ -149,14 +182,21 @@ TİD çekim listesi [docs/](docs/README.md) klasöründedir.
 | `sunum.py` | 5 | Projektöre veya önizleme penceresine çizim |
 | `hafta1_demo.py` … `hafta3_demo.py` | — | Haftalık teslim ölçütü demoları |
 | `kartlar_olustur.py` | — | Basılacak rakam ve şekil kartı PDF'leri |
+| `olcum.py` | — | Rapor için tanıma oranı, konum hatası, işlem süresi |
+| `ikiz_yayin.py` | — | Masa durumunu dijital ikize yayınlar |
+| `ikiz/` | — | Dijital ikiz sayfası |
+| `ciktilar/` | — | Basılacak her şey ve üretici betikler |
 
 ## Kart kimlikleri
 
 | Kimlik | Anlamı |
 | --- | --- |
 | 0–39 | Rakam kartları: rakam = kimlik % 10 |
-| 40–59, 63–95 | Boş: ileride eklenecek parçalar için ayrıldı |
+| 40–51 | Ölçüm sayfası |
 | 60–62 | Şekil kartları: kare 10x10, dikdörtgen 12x6, dik üçgen 12-16-20 cm |
+| 70–73 | Kesir parçaları: 1/2, 1/4, 1/4, 1/3 |
+| 74–75 | Kesir altlığının yer işaretleri |
+| 80 | Kâğıt işaretçi |
 | 96–99 | Kalibrasyon işaretleri (yansıtılır, basılmaz) |
 
 ## Bilinen sınırlar

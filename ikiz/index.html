@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mat-Masa Dijital İkizi</title>
+<meta name="claude:search" content="Mat-Masa dijital ikizi: kamerayla çalışan matematik masasının 3B sanal kopyası. Kartlar masada sürüklenir, sanal bir webcam aynı masayı görür ve ArUco işaretlerini gerçek tanıma koduyla okur. Kamera yüksekliği, eğimi, görüş açısı ve ışık değiştirilerek tanıma oranı ve milimetre hatası denenir. Kendi bilgisayarında açıldığında gerçek masayla canlı eşitlenir. Simülatör, digital twin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* VOICE a workshop instrument that a student and a jury can both read
+   IDEA the real desk under its cardboard camera box, copied to the centimetre
+   PICTURE the 3D desk, full height, with the camera's own view set into its corner
+   COLOUR desk charcoal, paper white, projector yellow #ffc93c, coral #ff6f59, green #2fb383
+   TYPE Lexend throughout
+   LAYOUT laptop: desk left, controls in one scrolling column right; phone: desk, camera view, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161c);--ink:light-dark(#141b22,#e9eef2);--soft:light-dark(#56616b,#9aa6b1);--line:light-dark(#dfe4e8,#2a3540);--panel:light-dark(#f4f6f7,#18202a);--sari:#ffc93c;--mercan:#ff6f59;--yesil:light-dark(#1d8a62,#3cc795)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 13px}
+button{cursor:pointer}button:hover{border-color:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
+[hidden]{display:none!important}
+.ust{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;padding:16px max(2.4vw,16px) 12px}
+h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.05;letter-spacing:-.02em}
+.ust p{margin:4px 0 0;color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);padding:4px;border-radius:13px}
+.seg button{border:0;background:transparent;font-weight:500;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="ust">
+  <div><h1>Mat-Masa dijital ikizi</h1><p>Aynı masa, aynı kartlar, aynı tanıma kodu</p></div>
+  <div class="seg" role="group" aria-label="Veri kaynağı">
+    <button data-kaynak="sim" aria-pressed="true">Simülasyon</button>
+    <button data-kaynak="kamera" aria-pressed="false">Webcam'den canlı</button>
+    <button data-kaynak="python" aria-pressed="false">Python'dan canlı</button>
+  </div>
+</header>
+<style>
+.ana{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;padding:0 max(2.4vw,16px) 24px;align-items:start}
+.sol{position:sticky;top:12px}
+.sahne{position:relative;height:min(calc(100vh - 118px),820px);min-height:440px;border-radius:18px;overflow:hidden;background:#1b232c}
+#uc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.goz{position:absolute;left:12px;bottom:12px;width:min(40%,400px);border-radius:12px;overflow:hidden;background:#0c1116;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.goz canvas{display:block;width:100%;height:auto}
+.goz span{display:block;color:#dfe6ec;font-size:13px;padding:5px 10px}
+.bakis{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.bakis button{background:rgba(15,20,26,.72);color:#fff;border-color:rgba(255,255,255,.22);font-size:14px;min-height:38px}
+.yon{position:absolute;left:12px;top:12px;max-width:min(62%,560px);background:rgba(15,20,26,.8);color:#fff;border-radius:12px;padding:10px 14px;font-weight:500;font-size:18px;line-height:1.35}
+.sag{display:grid;gap:12px}
+.kart{background:var(--panel);border-radius:16px;padding:14px 16px}
+.kart h2{margin:0 0 10px;font-size:17px}
+.olc{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+.olc dt{color:var(--soft);font-size:13px}
+.olc dd{margin:0;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sira{display:flex;flex-wrap:wrap;gap:6px}
+.sira+.sira{margin-top:8px}
+.rakam button{width:40px;padding:0;font-weight:700}
+.not{color:var(--soft);font-size:14px;margin:10px 0 0}
+.kay{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px;margin-top:8px}
+.kay output{font-weight:500;font-variant-numeric:tabular-nums}
+.kay input{grid-column:1/-1;width:100%;height:30px;accent-color:#d99a00;margin:0}
+.bar{display:grid;grid-template-columns:52px 1fr 104px;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:14px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--sari)}
+.bar.simdi{font-weight:700}
+.bar span:last-child{white-space:nowrap}
+code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:13px}
+.uyari{border-left:0;background:color-mix(in srgb,var(--mercan) 15%,var(--bg));border-radius:12px;padding:10px 14px;margin:0;font-size:15px}
+@media(max-width:900px){.ana{grid-template-columns:minmax(0,1fr)}.sol{position:static}.sahne{height:auto;min-height:0;background:none;border-radius:0;overflow:visible}#uc{position:static;height:62vw;min-height:300px;border-radius:16px;touch-action:none}.goz{position:static;width:100%;margin-top:10px}.yon{position:static;max-width:none;margin-bottom:10px;font-size:17px}.bakis{position:static;justify-content:start;margin:8px 0 0}.bakis button{color:var(--ink);background:var(--bg);border-color:var(--line)}}
+</style>
+<main class="ana">
+  <div class="sol">
+    <div class="sahne" id="sahne">
+      <div class="yon" id="yon" aria-live="polite">Hazırlanıyor…</div>
+      <canvas id="uc" tabindex="0" aria-label="3B masa. Kartları sürükleyin; boş yeri sürükleyerek çevirin."></canvas>
+      <div class="bakis" role="group" aria-label="Bakış">
+        <button data-bak="genel">Genel</button><button data-bak="ogrenci">Öğrenci</button><button data-bak="tepe">Tepe</button>
+      </div>
+      <div class="goz"><canvas id="goz" width="1280" height="720" aria-label="Kameranın gördüğü ve tanıdığı"></canvas><span id="goz-ad">Sanal webcam'in gördüğü</span></div>
+    </div>
+  </div>
+  <aside class="sag">
+    <p class="uyari" id="uyari" hidden></p>
+    <section class="kart">
+      <h2>Ölçümler</h2>
+      <dl class="olc">
+        <div><dt>Tanınan işaret</dt><dd id="o-tan">–</dd></div>
+        <div><dt id="o-hata-ad">Konum hatası</dt><dd id="o-hata">–</dd></div>
+        <div><dt>En küçük işaret</dt><dd id="o-px">–</dd></div>
+        <div><dt>Tanıma süresi</dt><dd id="o-ms">–</dd></div>
+      </dl>
+      <p class="not" id="o-alan"></p>
+    </section>
+    <section class="kart" data-sim>
+      <h2>Masa</h2>
+      <div class="sira" role="group" aria-label="Hazır düzen">
+        <button data-duzen="1">Toplama</button><button data-duzen="2">Çevre ve alan</button><button data-duzen="3">Kesir</button><button data-duzen="4">Ölçüm sayfası</button>
+      </div>
+      <div class="sira rakam" id="rakamlar" role="group" aria-label="Rakam kartı ekle"></div>
+      <div class="sira">
+        <button id="b-isaretci">İşaretçi ekle</button><button id="b-don" disabled>Seçileni 15° çevir</button><button id="b-sil" disabled>Seçileni kaldır</button>
+      </div>
+    </section>
+    <section class="kart" data-sim>
+      <h2>Kamera ve ışık</h2>
+      <div class="seg" role="group" aria-label="Kurulum"><button data-kur="kagit" aria-pressed="true">Kâğıt sürümü</button><button data-kur="projektor" aria-pressed="false">Projektörlü sürüm</button></div>
+      <label class="kay">Mercek yüksekliği<output id="v-h"></output><input type="range" id="s-h" min="25" max="110" value="50"></label>
+      <label class="kay">Eğim<output id="v-e"></output><input type="range" id="s-e" min="-30" max="30" value="0"></label>
+      <label class="kay">Yana kayma<output id="v-k"></output><input type="range" id="s-k" min="-15" max="15" value="0"></label>
+      <label class="kay">Yatay görüş açısı<output id="v-a"></output><input type="range" id="s-a" min="40" max="95" value="60"></label>
+      <label class="kay">Ortam ışığı<output id="v-l"></output><input type="range" id="s-l" min="10" max="100" value="83"></label>
+      <div class="sira" style="margin-top:10px"><label for="s-c" style="align-self:center;font-size:15px">Çözünürlük</label>
+        <select id="s-c"><option value="1920">1920 × 1080</option><option value="1280" selected>1280 × 720</option><option value="640">640 × 360</option></select>
+        <button id="b-sifir">Ayarları sıfırla</button></div>
+    </section>
+    <section class="kart" data-sim>
+      <h2>Hangi yükseklik uygun?</h2>
+      <button id="b-tara">Bu ayarlarla dene</button>
+      <div id="tarama" style="display:grid;gap:5px;margin-top:10px"></div>
+      <p class="not" id="tarama-not">Masadaki kartları 11 ayrı yükseklikten, her birinde 3 kez okur.</p>
+    </section>
+    <section class="kart" id="k-canli" hidden>
+      <h2>Canlı eşitleme</h2>
+      <div id="canli-kamera"><button id="b-kam">Webcam'i aç</button> <select id="kam-sec" aria-label="Kamera"></select>
+        <p class="not">Webcam masaya tepeden bakmalı. Kart konumları, basılı işaretin bilinen boyundan hesaplanır.</p></div>
+      <div id="canli-python"><p style="margin:0" id="py-durum">Bağlantı bekleniyor…</p>
+        <p class="not">Proje klasöründe çalıştırın: <code>python hafta3_demo.py --onizleme --girdi isaretci --ikiz</code></p></div>
+    </section>
+    <section class="kart">
+      <h2>Bu ikiz neyi temsil eder?</h2>
+      <p class="not" style="margin-top:0">Kart, altlık ve koli ölçüleri basılı dosyalarla aynıdır. Sanal webcam'in görüntüsü, web prototipindeki tanıma koduyla okunur. Işık ve gürültü basitleştirilmiş bir modeldir; mercek bozulması, netleme ve el gölgesi yoktur. Buradaki sayılar tasarım içindir, rapora gerçek kamerayla <code>olcum.py</code> ölçümleri yazılmalıdır.</p>
+    </section>
+  </aside>
+</main>
+<script src="lib/three.min.js"></script>
+<script src="lib/cv.js"></script>
+<script src="lib/aruco.js"></script>
+<script src="lib/aruco_4x4_1000.js"></script>
+<script src="ikiz.js"></script>
+</body>
+</html>

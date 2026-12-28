@@ -79,7 +79,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
       <button data-s="60">Kare</button><button data-s="61">Dikdörtgen</button><button data-s="62">Dik üçgen</button>
       <button id="temizle2">Masayı temizle</button>
     </div>
-    <p class="kontrol" id="k-kesir" hidden style="color:var(--soft);font-size:15px;margin-top:12px">Bu görevde kart yok: parçalar masaya yansır. Parçayı fareyle sürükleyip uygun boşluğa bırakın ya da imleci parçanın, sonra boşluğun üzerinde bekletin (parmakla seçim).</p>
+    <p class="kontrol" id="k-kesir" hidden style="color:var(--soft);font-size:15px;margin-top:12px">Kamera veya fotoğraf modunda basılı kesir altlığını koyarsanız görev kâğıt parçalarla oynanır. Altlık yoksa parçalar masaya yansır. Parçayı fareyle sürükleyip uygun boşluğa bırakın ya da imleci parçanın, sonra boşluğun üzerinde bekletin (parmakla seçim).</p>
     <div class="kontrol palet" id="k-sanal">
       <span style="color:var(--soft);font-size:14px;margin-right:4px">Kart ekle:</span>
       <button data-r="0">0</button><button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button><button data-r="4">4</button>
@@ -188,13 +188,13 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
   </div>
   <div>
     <h3>Kartlar</h3>
-    <p>Rakam kartları <code>kartlar/kartlar.pdf</code> (kimlik 0–39; rakam = kimlik mod 10), şekil kartları <code>kartlar/sekiller.pdf</code> (60 kare, 61 dikdörtgen, 62 dik üçgen) dosyalarındadır. Sanal masadaki kartlar aynı desenleri taşır. Görev 1'de ilk iki satır toplanacak sayılar, üçüncü satır sonuçtur; Görev 3 kart gerektirmez.</p>
+    <p>Basılacak her şey <code>ciktilar/</code> klasöründedir: rakam ve şekil kartları, kesir seti, işlem altlığı, kâğıt işaretçi, koli kamera şablonu. Sanal masadaki kartlar aynı desenleri taşır. Görev 1'de ilk iki satır toplanacak sayılar, üçüncü satır sonuçtur.</p>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/js-aruco2@2.0.0/src/cv.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/js-aruco2@2.0.0/src/aruco.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/js-aruco2@2.0.0/src/dictionaries/aruco_4x4_1000.js"></script>
+<script src="lib/cv.js"></script>
+<script src="lib/aruco.js"></script>
+<script src="lib/aruco_4x4_1000.js"></script>
 <script>
 {
 const W = 1120, H = 700;
@@ -260,6 +260,15 @@ function isaretCiz(x, y, id) {
 const SEKIL = {60: ['kare', [[-5, -5], [5, -5], [5, 5], [-5, 5]]], 61: ['dikdörtgen', [[-6, -3], [6, -3], [6, 3], [-6, 3]]],
   62: ['dik üçgen', [[-4, 4], [12, 4], [-4, -8]]]};
 const CM = KS / 4;  // sanal masada 1 cm
+/* Kâğıt sürümünün parçaları (ölçüler mm; ayarlar.py ile aynı) */
+const KESIR = {70: '1/2', 71: '1/4', 72: '1/4', 73: '1/3'}, ALTLIK = {74: [-70, 135], 75: [70, 135]}, ISARETCI = 80;
+const turBul = id => id < 40 ? 'rakam' : SEKIL[id] ? 'sekil' : KESIR[id] ? 'kesir' : ALTLIK[id] ? 'altlik' : id === ISARETCI ? 'isaretci' : null;
+/* Kâğıt işaretçinin ucu: işaretin üst kenarı yönünde 90 mm ileride */
+function isaretciUcu(ks) {
+  const n = ks.find(k => k.id === ISARETCI); if (!n) return null;
+  const y = {x: (n.k[0].x - n.k[3].x + n.k[1].x - n.k[2].x) / 2, y: (n.k[0].y - n.k[3].y + n.k[1].y - n.k[2].y) / 2};
+  return {x: n.m.x + y.x * 3, y: n.m.y + y.y * 3};
+}
 function sekilKartCiz(k) {
   const p = SEKIL[k.id][1].map(([a, b]) => [k.x + a * CM, k.y + b * CM]);
   cx.save(); cx.shadowColor = 'rgba(0,0,0,.3)'; cx.shadowBlur = 14; cx.shadowOffsetY = 6;
@@ -285,7 +294,7 @@ function algila(kaynak, sw, sh, don) {
   const im = kcx.getImageData(0, 0, kucuk.width, kucuk.height);
   const bulunan = detektor.detect(im);
   hizOrt = hizOrt * .9 + (performance.now() - t0) * .1;
-  return bulunan.filter(m => m.id < 40 || SEKIL[m.id]).map(m => ({id: m.id, k: m.corners.map(p => ({x: don.x + p.x / s * don.s, y: don.y + p.y / s * don.s}))}));
+  return bulunan.filter(m => turBul(m.id)).map(m => ({id: m.id, k: m.corners.map(p => ({x: don.x + p.x / s * don.s, y: don.y + p.y / s * don.s}))}));
 }
 function sigdir(sw, sh) { const s = Math.min(W / sw, H / sh); return {s, x: (W - sw * s) / 2, y: (H - sh * s) / 2}; }
 
@@ -303,7 +312,7 @@ function kartlar() {
   return [...izler].map(([id, iz]) => {
     const m = {x: 0, y: 0}; iz.k.forEach(p => { m.x += p.x / 4; m.y += p.y / 4; });
     const kenar = Math.hypot(iz.k[1].x - iz.k[0].x, iz.k[1].y - iz.k[0].y);
-    return {id, d: id % 10, tur: id < 40 ? 'rakam' : 'sekil', m, k: iz.k, kenar};
+    return {id, d: id % 10, tur: turBul(id), m, k: iz.k, kenar};
   });
 }
 function satirlar(ks) {
@@ -629,7 +638,7 @@ const G3 = {};
 function baslat3() {
   G3.parcalar = [{ad: '1/2', p: .5, ev: [.64, .29]}, {ad: '1/4', p: .25, ev: [.64, .76]}, {ad: '1/4', p: .25, ev: [.84, .76]}, {ad: '1/3', p: 1 / 3, ev: [.87, .36]}];
   G3.parcalar.forEach(p => p.yuva = null);
-  G3.tutulan = null; G3.suruk = false; G3.mesaj = ''; G3.bitti = false; G3.ipucu = false; G3.bek = {};
+  G3.kagit = false; G3.kDolu = new Map(); G3.kSon = new Map(); G3.tutulan = null; G3.suruk = false; G3.mesaj = ''; G3.bitti = false; G3.ipucu = false; G3.bek = {};
   G.adimT = performance.now();
 }
 function dilim(x, y, r, a0, a1) {
@@ -642,7 +651,49 @@ function parcaCokgeni(pr, x, y, r) {
   const mx = p.reduce((s, v) => s + v.x, 0) / p.length, my = p.reduce((s, v) => s + v.y, 0) / p.length;
   return p.map(v => ({x: v.x - mx + x, y: v.y - my + y}));
 }
-function gorev3(t) {
+/* Basılı altlık görünürse kesir görevi kâğıt parçalarla oynanır */
+function altlikDonusumu(ks) {
+  const a = ks.filter(k => k.tur === 'altlik').sort((p, q) => p.id - q.id); if (!a.length) return null;
+  const k = a[0], [mx, my] = ALTLIK[k.id];
+  const ex = a.length === 2 ? {x: (a[1].m.x - a[0].m.x) / 140, y: (a[1].m.y - a[0].m.y) / 140}
+    : {x: (k.k[1].x - k.k[0].x + k.k[2].x - k.k[3].x) / 60, y: (k.k[1].y - k.k[0].y + k.k[2].y - k.k[3].y) / 60};
+  const m = {x: k.m.x - ex.x * mx + ex.y * my, y: k.m.y - ex.y * mx - ex.x * my}, o2 = ex.x ** 2 + ex.y ** 2;
+  return {ileri: p => ({x: m.x + ex.x * p.x - ex.y * p.y, y: m.y + ex.y * p.x + ex.x * p.y}),
+    geri: q => { const dx = q.x - m.x, dy = q.y - m.y; return {x: (dx * ex.x + dy * ex.y) / o2, y: (dy * ex.x - dx * ex.y) / o2}; }};
+}
+function gorev3Kagit(ks, D, t) {
+  if (!D) { yonergeKur('Kesir altlığı görünmüyor. Altlığı kameranın altına yerleştirin.'); return; }
+  const Rm = 90, u = YUVA.map(([a0, a1]) => { const a = (a0 + a1) / 2 * Math.PI / 180; return {x: 42.4 * Math.cos(a), y: 42.4 * Math.sin(a)}; });
+  const gor = new Map(ks.filter(k => k.tur === 'kesir').map(k => [k.id, D.geri(k.m)])), uz = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  for (const [i, id] of [...G3.kDolu]) if (!gor.has(id) || uz(gor.get(id), u[i]) > Rm * .35) { G3.kDolu.delete(i); G3.bitti = false; }
+  for (const [id, p] of gor) {
+    if (Math.hypot(p.x, p.y) > Rm * .95) { G3.kSon.delete(id); continue; }
+    const d = u.map(y => uz(p, y)), i = d.indexOf(Math.min(...d)), otur = d[i] < Rm * .25, an = i + ':' + otur, s = G3.kSon.get(id);
+    if (!s || s.an !== an) { G3.kSon.set(id, {an, t, bitti: false}); continue; }
+    if (s.bitti || t - s.t < 500 || [...G3.kDolu.values()].includes(id)) continue;
+    s.bitti = true;
+    const ad = KESIR[id], bos = YUVA[i][2];
+    if (ad !== bos) {
+      kaydet('yeniden dene (' + ad + ' → ' + bos + ')', ad); destekHata(); G3.ipucu = true;
+      G3.mesaj = ad === '1/3' ? '1/3 parçası bu bütünün hiçbir boşluğuna uymuyor. Başka bir parça seç.' : ad + ' parçası bu boşluğa uymuyor. Boşluk ' + bos + ' büyüklüğünde.';
+    } else if (otur && !G3.kDolu.has(i)) {
+      G3.kDolu.set(i, id); kaydet('doğru', ad); destekDogru(); G3.ipucu = false; G3.mesaj = '';
+      if (G3.kDolu.size === 3) { G3.bitti = true; kaydet('görev tamam', '–'); }
+    } else if (!otur) G3.mesaj = 'Doğru boşluk. Parçayı kenarlarına tam oturt.';
+  }
+  YUVA.forEach(([a0, a1, ad], i) => {
+    const dolu = G3.kDolu.has(i); if (!dolu && G.duzey < 1 && !G3.ipucu) return;
+    cx.strokeStyle = dolu ? '#2fb383' : isik(.95); cx.lineWidth = dolu ? 6 : 3; cokgen(dilim(0, 0, Rm, a0, a1).map(D.ileri)); cx.stroke();
+    if (!dolu && (G.duzey >= 2 || G3.ipucu)) { const q = D.ileri(u[i]); etiket(ad, q.x, q.y, 28, '#ffc93c'); }
+  });
+  if (G3.bitti) { const q = D.ileri({x: 0, y: 108}); etiket('1/2 + 1/4 + 1/4 = 1', q.x, q.y, 30, '#2fb383'); }
+  yonergeKur(G3.bitti ? 'Harika! Parçalar bütünü tamamladı: 1/2 + 1/4 + 1/4 = 1.' : G3.mesaj
+    || (G.duzey >= 2 ? 'Bütünü tamamlayacak kâğıt parçaları dairenin boşluklarına yerleştir.' : 'Bütünü tamamla.'));
+}
+function gorev3(t, ks = []) {
+  const D = altlikDonusumu(ks);
+  if (D && !G3.kagit) { G3.kagit = true; G3.bitti = false; }
+  if (G3.kagit) { gorev3Kagit(ks, D, t); return; }
   const M = {x: W * .3, y: H * .52}, R = H * .3, d = G.duzey;
   const yuvaMerkez = i => { const a = (YUVA[i][0] + YUVA[i][1]) / 2 * Math.PI / 180; return {x: M.x + R * .55 * Math.cos(a), y: M.y + R * .55 * Math.sin(a)}; };
   cx.strokeStyle = isik(.9); cx.lineWidth = 3; cx.beginPath(); cx.arc(M.x, M.y, R, 0, 7); cx.stroke();
@@ -726,10 +777,12 @@ function dongu(t) {
   if (liste) {
     if (mod === 'sanal') { izler = new Map(liste.map(m => [m.id, {k: m.k, kayip: 0}])); } else izleriGuncelle(liste);
   }
-  const ks = liste ? kartlar() : [];
+  const ks = liste ? kartlar() : [], uc = mod === 'sanal' ? null : isaretciUcu(ks);
+  if (uc) imlec = uc; else if (ucVardi) imlec = null;
+  ucVardi = !!uc;
   if (gorev === 1 && liste) { const rk = ks.filter(k => k.tur === 'rakam'), rs = gorevGuncelle(rk); ipucuCiz(rk, rs, t); }
   else if (gorev === 2 && liste) gorev2(ks, t);
-  else if (gorev === 3) gorev3(t);
+  else if (gorev === 3) gorev3(t, ks);
   if (imlec && !surukle && gorev !== 1) { cx.strokeStyle = '#ff6f59'; cx.lineWidth = 2; cx.beginPath(); cx.arc(imlec.x, imlec.y, 10, 0, 7); cx.stroke(); }
   tik = null; birak = null;
   $('b-kart').textContent = ks.length;
@@ -737,7 +790,7 @@ function dongu(t) {
   paneliYaz();
   requestAnimationFrame(dongu);
 }
-let fotoListe = [];
+let fotoListe = [], ucVardi = false;
 function paneliYaz() {
   const seg = $('duzey-seg').children;
   for (let i = 0; i < 3; i++) seg[i].className = i < G.duzey ? 'on' : '';
@@ -748,7 +801,7 @@ function paneliYaz() {
     const sira = ['kenarlar', 'cevre_soru', 'alan_goster', 'alan_soru', 'bitti'], i = sira.indexOf(G2.faz);
     adimlar = [['kenarlar', i > 0, i === 0], ['çevre', i > 1, i === 1], ['alan', i > 3, i >= 2 && i <= 3]];
   }
-  if (gorev === 3 && G3.parcalar) adimlar = YUVA.map(([, , ad], i) => [ad, G3.parcalar.some(p => p.yuva === i), false]);
+  if (gorev === 3 && G3.parcalar) adimlar = YUVA.map(([, , ad], i) => [ad, G3.kagit ? G3.kDolu.has(i) : G3.parcalar.some(p => p.yuva === i), false]);
   const html = adimlar.map(([ad, tamam, simdi]) => '<li class="' + (tamam ? 'tamam' : simdi ? 'simdi' : '') + '">' + (tamam ? '✓ ' : '') + ad + '</li>').join('');
   const yeni = html || '<li>' + (gorev === 2 ? 'Şekil bekleniyor' : 'Sayılar bekleniyor') + '</li>';
   if ($('adimlar').innerHTML !== yeni) $('adimlar').innerHTML = yeni;

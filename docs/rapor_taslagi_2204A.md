@@ -10,7 +10,8 @@ Bu bir rapor değil, raporun iskeletidir. Her başlık altında ne yazılacağı
 - **Şablon:** Rapor, TÜBİTAK'ın web sitesindeki "Proje Yazım Şablonu" ile, Türkçe ve tek PDF olarak yüklenir. Bu taslaktaki başlık sırası rehberdeki sırayla aynıdır.
 - **Sınırlar:** Proje adı en fazla 15 kelime, özet 150–250 kelime, raporun tamamı 2–20 sayfa. Ekip en fazla 3 öğrenci ve en fazla 1 danışmandan oluşur.
 - **Önerilen ana alan: Teknolojik Tasarım.** Proje bir hipotezi sınamaktan çok bir ihtiyaca prototip üretiyor. Rehber, teknolojik tasarım sürecini şu adımlarla tanımlıyor: problemi tanımla, araştır, gereksinimleri belirle, seçenekleri üret ve seç, prototip yap, test et ve yeniden tasarla, sonuçları paylaş. Yöntem bölümü bu adımlara göre kuruldu. Alan başvurudan sonra değiştirilemez; seçimi danışmanınızla birlikte kesinleştirin.
-- **Tarihler:** 2027 başvuru takvimi çağrı metninde değil, yarışmanın web sayfasında ilan ediliyor. Son başvuru gününü oradan kontrol edin.
+- **Tarihler:** Başvurular 4 Ocak 2027 saat 17.30'da kapanıyor.
+- **Kâğıt sürümüyle başvuruluyorsa:** İpuçları masaya değil ekrana gelir. "Ekransız", "projektör" ve "ışıkla" geçen adları ve cümleleri kullanmayın; projeksiyon sapması, kalibrasyon ve kalem ölçümlerini çıkarın. Yerlerine `olcum.py` sonuçları (tanıma oranı, konum hatası, işlem süresi), kart okuma, görev çalışma ve gecikme testleri gelir. Projektör "Öneriler" bölümüne yazılır.
 
 ## Proje adı ve özet
 
@@ -93,7 +94,7 @@ Yöntem, teknolojik tasarım sürecinin adımlarıyla anlatılır. Her adımda n
 - Raporda onam alındığı belirtilir ve formlar saklanır.
 - Hangi izinlerin gerektiğini belirlemek öğrencilerin sorumluluğundadır.
 
-MEB izni zaman alabilir. Başvuruya kadar izin çıkmazsa pilot testi yalnızca öğretmenlerle (uzman görüşü) yapıp öğrenci denemesini "Öneriler" bölümüne taşıyın. Bu kararı danışmanınızla şimdiden verin.
+MEB izni zaman alabilir. Öğretmenlerle yapılan çalışma da aynı izni gerektirir. Başvuruya kadar izin çıkmazsa pilot testi "Öneriler" bölümüne taşıyın ve Tablo 3'ü ekibin görev çalışma testiyle doldurun.
 
 ## İş-zaman çizelgesi
 

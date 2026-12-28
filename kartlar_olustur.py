@@ -81,7 +81,9 @@ def sekil_kartlari(klasor):
     sayfalar = []
     for kimlik, (ad, koseler) in SEKILLER.items():
         sayfa = np.full((A4[1], A4[0]), 255, np.uint8)
-        merkez = np.array([A4[0] / 2, A4[1] / 2 - 2 * cm])
+        # Şeklin sınır kutusunu sayfaya ortala: 16 cm'lik üçgen de A4'e sığsın
+        orta = (np.min(koseler, axis=0) + np.max(koseler, axis=0)) / 2
+        merkez = np.array([A4[0] / 2, A4[1] / 2 - 2 * cm]) - orta * cm
         noktalar = np.array([merkez + np.array(k) * cm for k in koseler], np.int32)
         cv2.polylines(sayfa, [noktalar], True, 0, 8, cv2.LINE_AA)
         kenar = int(SEKIL_ISARET_CM * cm)

@@ -14,6 +14,9 @@ from ayarlar import (
     KAYIP_KARE_SINIRI,
     SICRAMA_ESIGI,
     YUMUSATMA,
+    ISARETCI_ID,
+    ISARETCI_UC_MM,
+    KUCUK_ISARET_MM,
     kart_tanimi,
 )
 
@@ -21,7 +24,7 @@ from ayarlar import (
 @dataclass
 class Nesne:
     kimlik: int
-    tur: str          # "rakam" (ileride: "onluk", "kesir", "blok")
+    tur: str          # "rakam", "sekil", "kesir", "kesir_altlik", "isaretci"
     deger: int
     koseler: np.ndarray  # (4, 2) masa koordinatı
 
@@ -71,6 +74,18 @@ class MasaDurumu:
             tur, deger = kart_tanimi(kimlik)
             sonuc.append(Nesne(kimlik, tur, deger, iz["koseler"].copy()))
         return sorted(sonuc, key=lambda n: (n.merkez[1], n.merkez[0]))
+
+
+def isaretci_ucu(nesneler):
+    """Kâğıt işaretçinin ucu (masa koordinatı); işaretçi görünmüyorsa None.
+
+    Uç, işaretin üst kenarı yönünde ISARETCI_UC_MM ileridedir.
+    """
+    n = next((n for n in nesneler if n.kimlik == ISARETCI_ID), None)
+    if n is None:
+        return None
+    yukari = (n.koseler[0] - n.koseler[3] + n.koseler[1] - n.koseler[2]) / 2
+    return n.merkez + yukari * (ISARETCI_UC_MM / KUCUK_ISARET_MM)
 
 
 def satirlara_ayir(nesneler):

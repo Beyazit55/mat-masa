@@ -5,14 +5,20 @@ ve uymayan bir 1/3). Parçalar fiziksel değildir; kart gerekmez. Öğrenci bir
 parçayı seçer (parmağı üzerinde bekleterek ya da kalemle dokunarak), parça
 parmağı izler; boş bir yuvanın üzerinde bekletince oraya bırakılır. Parça
 yuvaya uymazsa "yanlış" denmez, parça yerine döner ve ipucu verilir.
+
+Kâğıt sürümü: basılı altlık (ciktilar/1_kesilecekler/03_kesir_seti.pdf) masada
+görünürse görev kendiliğinden kâğıt parçalarla oynanır. Parça altlıktaki
+boşluğa konur; projektör, kalem ve parmak takibi gerekmez.
 """
 from dataclasses import dataclass
 
+import cv2
 import numpy as np
 
+from ayarlar import KESIR_ALTLIK, KESIR_ISARET_UZAKLIK_MM, KESIR_KARTLARI, KESIR_R_MM, KUCUK_ISARET_MM
 from bekletme import BekletmeSecici, Hedef
 from gorev_motoru import Cikti, Cizim, Gorev
-from gorevler.ortak import dilim, yazi
+from gorevler.ortak import Kararli, dilim, yazi
 
 
 @dataclass
@@ -41,6 +47,9 @@ class KesirBirlestirme(Gorev):
         self.ipucu = False
         self.mesaj = ""
         self.bitti = False
+        self.kagit = False          # basılı altlık görülünce True olur
+        self.k_konum = {}           # kimlik -> Kararli
+        self.k_dolu = {}            # yuva numarası -> kimlik
 
     def _yerlesim(self, g):
         m = (g.genislik * .3, g.yukseklik * .52)
@@ -52,7 +61,89 @@ class KesirBirlestirme(Gorev):
         poly = poly - poly.mean(axis=0)
         return [tuple(v) for v in poly + konum]
 
+    # --- Kâğıt sürümü ---------------------------------------------------------
+    @staticmethod
+    def altlik_donusumu(nesneler):
+        """Altlık milimetresinden (merkez = dairenin merkezi) masaya 2x3 dönüşüm; yoksa None."""
+        h = KUCUK_ISARET_MM / 2
+        mm, px = [], []
+        for n in nesneler:
+            if n.kimlik in KESIR_ALTLIK:
+                x, y = KESIR_ALTLIK[n.kimlik]
+                mm += [(x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)]
+                px += n.koseler.tolist()
+        if not mm:
+            return None
+        M, _ = cv2.estimateAffinePartial2D(np.float64(mm), np.float64(px), method=cv2.LMEDS)
+        return M
+
+    def _kagit_guncelle(self, g, motor, M):
+        cikti = Cikti()
+        ciz, d = cikti.cizimler, motor.destek.duzey
+        if M is None:
+            cikti.yonerge = "Kesir altlığı görünmüyor. Altlığı kameranın altına yerleştirin."
+            return cikti
+        masaya = lambda p: [tuple(M[:, :2] @ np.array(v, float) + M[:, 2]) for v in p]  # noqa: E731
+        ters = cv2.invertAffineTransform(M)
+        yuva_mm = [(KESIR_ISARET_UZAKLIK_MM * np.cos(np.radians((a0 + a1) / 2)),
+                    KESIR_ISARET_UZAKLIK_MM * np.sin(np.radians((a0 + a1) / 2))) for a0, a1, _ in YUVALAR]
+
+        gorunen = {n.kimlik: ters[:, :2] @ n.merkez + ters[:, 2] for n in g.nesneler if n.tur == "kesir"}
+        # Boşluktan kaldırılan parçayı unut
+        for i, k in list(self.k_dolu.items()):
+            if k not in gorunen or np.hypot(*(gorunen[k] - yuva_mm[i])) > KESIR_R_MM * .35:
+                del self.k_dolu[i]
+                self.bitti = False
+        for k, konum in gorunen.items():
+            durum = self.k_konum.setdefault(k, Kararli(0.5))
+            if np.hypot(*konum) > KESIR_R_MM * .95:      # henüz dairenin dışında
+                durum.sifirla()
+                continue
+            uzaklik = [np.hypot(*(konum - np.array(y))) for y in yuva_mm]
+            i = int(np.argmin(uzaklik))
+            oturdu = uzaklik[i] < KESIR_R_MM * .25
+            if not durum.yeni((i, oturdu), g.t) or k in self.k_dolu.values():
+                continue
+            ad, bosluk = KESIR_KARTLARI[k], YUVALAR[i][2]
+            if ad != bosluk:
+                motor.hata(ad, f"{ad} → {bosluk}", g.t)
+                self.ipucu = True
+                self.mesaj = ("1/3 parçası bu bütünün hiçbir boşluğuna uymuyor. Başka bir parça seç." if ad == "1/3"
+                              else f"{ad} parçası bu boşluğa uymuyor. Boşluk {bosluk} büyüklüğünde.")
+            elif oturdu and i not in self.k_dolu:
+                self.k_dolu[i] = k
+                motor.dogru(ad, g.t)
+                self.ipucu, self.mesaj = False, ""
+                if len(self.k_dolu) == len(YUVALAR):
+                    self.bitti = True
+                    motor.olay("görev tamam", "-", g.t)
+            elif not oturdu:
+                self.mesaj = "Doğru boşluk. Parçayı kenarlarına tam oturt."
+
+        d = motor.destek.duzey
+        for i, (a0, a1, ad) in enumerate(YUVALAR):
+            p = masaya(dilim((0, 0), KESIR_R_MM, a0, a1))
+            if i in self.k_dolu:
+                ciz.append(Cizim("cokgen", "dogru", noktalar=p, kalinlik=5))
+            elif d >= 1 or self.ipucu:
+                ciz.append(Cizim("cokgen", "isik", noktalar=p, kalinlik=3))
+                if d >= 2 or self.ipucu:
+                    ciz.append(yazi(ad, masaya([yuva_mm[i]])[0], "isik", 30))
+        if self.bitti:
+            ciz.append(yazi("1/2 + 1/4 + 1/4 = 1", masaya([(0, KESIR_R_MM + 18)])[0], "dogru", 34))
+            cikti.yonerge = "Harika! Parçalar bütünü tamamladı: 1/2 + 1/4 + 1/4 = 1."
+            cikti.bitti = True
+        else:
+            cikti.yonerge = self.mesaj or ("Bütünü tamamlayacak kâğıt parçaları dairenin boşluklarına yerleştir."
+                                           if d >= 2 else "Bütünü tamamla.")
+        return cikti
+
     def guncelle(self, g, motor):
+        M = self.altlik_donusumu(g.nesneler)
+        if M is not None and not self.kagit:
+            self.kagit, self.bitti = True, False
+        if self.kagit:
+            return self._kagit_guncelle(g, motor, M)
         cikti = Cikti()
         ciz = cikti.cizimler
         merkez, r = self._yerlesim(g)

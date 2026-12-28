@@ -54,10 +54,38 @@ SEKILLER = {
 }
 
 
+# --- Kâğıt sürümü (projektörsüz) ----------------------------------------------
+# Ölçüler milimetre. Basılı parçalar ciktilar/ klasöründedir ve bu sabitlerden
+# üretilir; birini değiştirirseniz ciktilar/uret.py'yi yeniden çalıştırın.
+KUCUK_ISARET_MM = 30.0
+
+# Görev 3: bütün dairenin basılı olduğu altlık ve üstüne konan parçalar.
+KESIR_R_MM = 90.0
+KESIR_KARTLARI = {70: "1/2", 71: "1/4", 72: "1/4", 73: "1/3"}
+# Altlıktaki iki işaretin merkezi, dairenin merkezine göre (x sağa, y aşağı)
+KESIR_ALTLIK = {74: (-70.0, 135.0), 75: (70.0, 135.0)}
+# Her parçada işaretin merkezi, dilimin ucundan bu kadar uzaktadır (dilim ekseninde)
+KESIR_ISARET_UZAKLIK_MM = 42.4
+
+# Kâğıt işaretçi: IR kalemin yerine geçer. Ucu, işaretin merkezinden bu kadar ileride.
+ISARETCI_ID = 80
+ISARETCI_UC_MM = 90.0
+
+# Ölçüm sayfası: konumları kesin bilinen 12 işaret (3 sütun x 4 satır).
+OLCUM_IDLERI = tuple(range(40, 52))
+OLCUM_ARALIK_MM = (60.0, 62.0)
+
+
 def kart_tanimi(kimlik):
     """Kimliğe karşılık gelen (tür, değer) çiftini döndürür; tanımsızsa None."""
     if 0 <= kimlik < RAKAM_KOPYA_SAYISI * 10:
         return ("rakam", kimlik % 10)
     if kimlik in SEKILLER:
         return ("sekil", kimlik)
+    if kimlik in KESIR_KARTLARI:
+        return ("kesir", kimlik)
+    if kimlik in KESIR_ALTLIK:
+        return ("kesir_altlik", kimlik)
+    if kimlik == ISARETCI_ID:
+        return ("isaretci", kimlik)
     return None
