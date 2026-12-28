@@ -201,8 +201,18 @@ function gercekler() {
   for (const p of parcalar) for (const [id, x, y] of p.isaret) out.set(id, donustur(p, x, y));
   return out;
 }
+/* Tanıyıcı bir işareti bazen iki kez verir (dış ve iç kenarı); üst üste binenlerden büyüğü kalır */
+function tekle(bulunan) {
+  const boy = m => Math.hypot(m.corners[1].x - m.corners[0].x, m.corners[1].y - m.corners[0].y), out = [];
+  const mrk = m => ({x: m.corners.reduce((t, q) => t + q.x, 0) / 4, y: m.corners.reduce((t, q) => t + q.y, 0) / 4});
+  for (const m of [...bulunan].sort((a, b) => boy(b) - boy(a))) {
+    const c = mrk(m);
+    if (!out.some(o => { const q = mrk(o); return o.id === m.id && Math.hypot(q.x - c.x, q.y - c.y) < boy(o) / 2; })) out.push(m);
+  }
+  return out;
+}
 function simOku() {
-  const im = cek(), t0 = performance.now(), bul = detektor.detect(im), ms = performance.now() - t0;
+  const im = cek(), t0 = performance.now(), bul = tekle(detektor.detect(im)), ms = performance.now() - t0;
   const ger = gercekler(), gor = new Map();
   for (const m of bul) if (ger.has(m.id) && !gor.has(m.id)) { const k = m.corners.map(q => pikseldenMasaya(q.x, q.y)); if (k.every(Boolean)) gor.set(m.id, {id: m.id, px: m.corners, k, m: orta(k)}); }
   let hata = 0; for (const [id, g] of gor) { const q = ger.get(id); hata += Math.hypot(g.m.x - q.x, g.m.y - q.y); }
@@ -352,12 +362,12 @@ async function kameraAc(id) {
     video.srcObject = akis; await video.play(); uyar('');
     const cihaz = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'), simdiki = akis.getVideoTracks()[0].getSettings().deviceId;
     $('kam-sec').replaceChildren(...cihaz.map((d, i) => Object.assign(document.createElement('option'), {value: d.deviceId, textContent: d.label || 'Kamera ' + (i + 1), selected: d.deviceId === simdiki})));
-  } catch (e) { akis = null; uyar('Webcam açılamadı. Claude içindeki sayfalar kameraya erişemez; ikizi kendi bilgisayarınızda açın: proje klasöründe python -m http.server 8000, sonra localhost:8000/ikiz/'); }
+  } catch (e) { akis = null; uyar('Webcam açılamadı. Claude içindeki sayfalar kameraya erişemez; GitHub\'dan indirdiğiniz klasörde ikiz/index.html dosyasını Chrome ile açın ve kamera iznini verin. Kamerayı başka bir program kullanıyorsa kapatın.'); }
 }
 function kameraAdim() {
   if (!akis || video.readyState < 2) return;
   gozCan.width = video.videoWidth; gozCan.height = video.videoHeight; gc.drawImage(video, 0, 0);
-  const t0 = performance.now(), b = detektor.detect(gc.getImageData(0, 0, gozCan.width, gozCan.height)), ms = performance.now() - t0;
+  const t0 = performance.now(), b = tekle(detektor.detect(gc.getImageData(0, 0, gozCan.width, gozCan.height))), ms = performance.now() - t0;
   const r = canliUygula(b.map(m => ({id: m.id, px: m.corners})), gozCan.width, gozCan.height, ms);
   ciz(gc, r.cz, r.N, r.s); ekranYenile();
 }

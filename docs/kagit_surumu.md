@@ -50,7 +50,16 @@ python hafta3_demo.py --onizleme --girdi isaretci --ikiz
 | 2. Çevre ve alan | Bir şekil kartı | Kâğıt işaretçinin ucunu doğru seçeneğin üstünde bekletin |
 | 3. Kesir | Kesir altlığı ve parçalar | Parçaları dairenin içine yerleştirin; 1/3 hiçbir boşluğa uymaz |
 
-Python kurulmadan denemek için proje klasöründe `python -m http.server 8000` çalıştırıp `http://localhost:8000/web/` adresini açın.
+## En kolay yol: kâğıtları dijital ikizde göstermek
+
+Python, koli ve 3D baskı gerekmez; basılı kâğıt ve webcam yeter.
+
+1. GitHub'da **Code → Download ZIP** ile projeyi indirin ve klasöre çıkarın.
+2. `ikiz/index.html` dosyasını Chrome ile açın.
+3. **Webcam'den canlı** sekmesinde **Webcam'i aç** düğmesine basın ve izin verin.
+4. Webcam'i kâğıda tepeden baktırın. Kart, şekil, kesir seti, işaretçi ve ölçüm sayfası ikizde aynı yerde belirir.
+
+İşlem altlığının üstünde işaret yoktur; ikizde altlık değil, üstüne koyduğunuz kartlar görünür. Görevleri ipucu düzeyleriyle oynamak için aynı yolla `web/index.html` dosyasını açın.
 
 ## Ölçüm (rapor için)
 

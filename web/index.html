@@ -184,7 +184,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 <footer class="alt">
   <div>
     <h3>Kamera modunu çalıştırmak</h3>
-    <p>Claude içinde açılan sayfalar kameraya erişemez. Kamera için bu dosyayı (<code>web/index.html</code>) bilgisayarınızda açın: proje klasöründe <code>python -m http.server 8000</code> çalıştırıp tarayıcıda <code>localhost:8000/web/</code> adresine gidin. Depo GitHub Pages'te yayınlanırsa oradan da çalışır.</p>
+    <p>Claude içinde açılan sayfalar kameraya erişemez. Kamera için projeyi GitHub'dan indirin ve <code>web/index.html</code> dosyasını Chrome ile açın. Kamera izni verilmezse proje klasöründe <code>python -m http.server 8000</code> çalıştırıp <code>localhost:8000/web/</code> adresine gidin. Depo GitHub Pages'te yayınlanırsa oradan da çalışır.</p>
   </div>
   <div>
     <h3>Kartlar</h3>
@@ -285,6 +285,16 @@ function sanalKoseler(k) { const h = KS / 2; return [{x: k.x - h, y: k.y - h}, {
 
 /* ---------- algılama ---------- */
 let hizOrt = 0;
+/* Tanıyıcı bir işareti bazen iki kez verir (dış ve iç kenarı); üst üste binenlerden büyüğü kalır */
+function tekle(bulunan) {
+  const boy = m => Math.hypot(m.corners[1].x - m.corners[0].x, m.corners[1].y - m.corners[0].y), out = [];
+  const mrk = m => ({x: m.corners.reduce((t, q) => t + q.x, 0) / 4, y: m.corners.reduce((t, q) => t + q.y, 0) / 4});
+  for (const m of [...bulunan].sort((a, b) => boy(b) - boy(a))) {
+    const c = mrk(m);
+    if (!out.some(o => { const q = mrk(o); return o.id === m.id && Math.hypot(q.x - c.x, q.y - c.y) < boy(o) / 2; })) out.push(m);
+  }
+  return out;
+}
 function algila(kaynak, sw, sh, don) {
   if (!detektor) return [];
   const s = Math.min(1, 720 / sw);
@@ -292,7 +302,7 @@ function algila(kaynak, sw, sh, don) {
   kcx.drawImage(kaynak, 0, 0, kucuk.width, kucuk.height);
   const t0 = performance.now();
   const im = kcx.getImageData(0, 0, kucuk.width, kucuk.height);
-  const bulunan = detektor.detect(im);
+  const bulunan = tekle(detektor.detect(im));
   hizOrt = hizOrt * .9 + (performance.now() - t0) * .1;
   return bulunan.filter(m => turBul(m.id)).map(m => ({id: m.id, k: m.corners.map(p => ({x: don.x + p.x / s * don.s, y: don.y + p.y / s * don.s}))}));
 }
