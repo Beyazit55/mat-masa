@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mat-Masa Dijital İkizi</title>
-<meta name="claude:search" content="Mat-Masa dijital ikizi: kamerayla çalışan matematik masasının 3B sanal kopyası. Kartlar masada sürüklenir, sanal bir webcam aynı masayı görür ve ArUco işaretlerini gerçek tanıma koduyla okur. Kamera yüksekliği, eğimi, görüş açısı ve ışık değiştirilerek tanıma oranı ve milimetre hatası denenir. Kendi bilgisayarında açıldığında gerçek masayla canlı eşitlenir. Simülatör, digital twin.">
+<meta name="claude:search" content="Mat-Masa dijital ikizi: kamerayla çalışan matematik masasının 3B sanal kopyası. Kartlar masada sürüklenir, sanal bir webcam aynı masayı görür ve ArUco işaretlerini gerçek tanıma koduyla okur. Kamera yüksekliği, eğimi, görüş açısı ve ışık değiştirilerek tanıma oranı ve milimetre hatası denenir. Kendi bilgisayarında açıldığında gerçek masayla canlı eşitlenir. Simülatör, digital twin. Gerçek kartları kameradan canlı ya da telefonla çekilen bir fotoğraftan da okur.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
 <style>
@@ -74,7 +74,7 @@ h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.05;letter-spacing:-.0
 .bar span:last-child{white-space:nowrap}
 code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:13px}
 .uyari{border-left:0;background:color-mix(in srgb,var(--mercan) 15%,var(--bg));border-radius:12px;padding:10px 14px;margin:0;font-size:15px}
-@media(max-width:900px){.ana{grid-template-columns:minmax(0,1fr)}.sol{position:static}.sahne{height:auto;min-height:0;background:none;border-radius:0;overflow:visible}#uc{position:static;height:62vw;min-height:300px;border-radius:16px;touch-action:none}.goz{position:static;width:100%;margin-top:10px}.yon{position:static;max-width:none;margin-bottom:10px;font-size:17px}.bakis{position:static;justify-content:start;margin:8px 0 0}.bakis button{color:var(--ink);background:var(--bg);border-color:var(--line)}}
+@media(max-width:900px){.sag{display:contents}#k-canli,#uyari{order:-1}.ana{grid-template-columns:minmax(0,1fr)}.sol{position:static}.sahne{height:auto;min-height:0;background:none;border-radius:0;overflow:visible}#uc{position:static;height:62vw;min-height:300px;border-radius:16px;touch-action:none}.goz{position:static;width:100%;margin-top:10px}.yon{position:static;max-width:none;margin-bottom:10px;font-size:17px}.bakis{position:static;justify-content:start;margin:8px 0 0}.bakis button{color:var(--ink);background:var(--bg);border-color:var(--line)}}
 </style>
 <main class="ana">
   <div class="sol">
@@ -129,8 +129,9 @@ code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-ra
     </section>
     <section class="kart" id="k-canli" hidden>
       <h2>Canlı eşitleme</h2>
-      <div id="canli-kamera"><button id="b-kam">Kamerayı aç</button> <select id="kam-sec" aria-label="Kamera"></select>
-        <p class="not">Kâğıdı bilgisayarın kamerasına düz tutun ya da webcam'i masaya tepeden baktırın. Parmağınız siyah karelerin üstüne gelmesin.</p></div>
+      <div id="canli-kamera"><div class="sira"><button id="b-kam">Kamerayı aç</button><button id="b-foto">Fotoğraf çek veya seç</button><select id="kam-sec" aria-label="Kamera" hidden></select></div>
+        <input type="file" id="foto" accept="image/*" aria-label="Kartların fotoğrafı" hidden>
+        <p class="not">Bilgisayarda kâğıdı kameraya düz tutun. Telefonda arka kamerayı masadaki kartlara tepeden baktırın; kamera açılmazsa fotoğraf çekin. Görüntü cihazınızda kalır. Parmağınız siyah karelerin üstüne gelmesin.</p></div>
       <div id="canli-python"><p style="margin:0" id="py-durum">Bağlantı bekleniyor…</p>
         <p class="not">Proje klasöründe çalıştırın: <code>python hafta3_demo.py --onizleme --girdi isaretci --ikiz</code></p></div>
     </section>

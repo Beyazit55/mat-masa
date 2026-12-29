@@ -59,6 +59,8 @@ Python, koli, webcam ve 3D baskı gerekmez; basılı kâğıt ve bilgisayarın k
 3. **Kameradan canlı** sekmesinde **Kamerayı aç** düğmesine basın ve izin verin.
 4. Kâğıdı kameraya yüzü dönük, 40–55 cm uzakta ve düz tutun. Parmağınız siyah karelerin üstüne gelmesin. Kart, şekil, kesir seti, işaretçi ve ölçüm sayfası ikizde aynı yerde belirir.
 
+**Telefonla:** İkizin Claude bağlantısını telefonun tarayıcısında, hesabın sahibi olarak açın. **Kameradan canlı** sekmesinde **Kamerayı aç** arka kamerayı kullanır. Kamera açılmazsa (Claude uygulamasında açılmaz) **Fotoğraf çek veya seç** düğmesiyle masadaki kartların tepeden fotoğrafını okutun.
+
 Birden çok kartla çalışırken işlem altlığını mukavvaya yapıştırıp kameranın karşısına dik dayayın; kartları hamur yapıştırıcı veya katlanmış bantla üstüne tutturun. Böylece elleriniz boş kalır ve kartları yer değiştirebilirsiniz.
 
 İşlem altlığının üstünde işaret yoktur; ikizde altlık değil, üstüne koyduğunuz kartlar görünür. Görevleri ipucu düzeyleriyle oynamak için aynı yolla `web/index.html` dosyasını açın.

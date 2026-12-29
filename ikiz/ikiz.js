@@ -240,6 +240,7 @@ function coz1(ks, cz) {
   const s = [...ks].sort((a, b) => a.m.y - b.m.y), rs = [];
   for (const k of s) { const r = rs.at(-1); if (r && Math.abs(k.m.y - r.at(-1).m.y) < 1.7) r.push(k); else rs.push([k]); }
   rs.forEach(r => r.sort((a, b) => a.m.x - b.m.x));
+  if (ks.length > 14 || rs.some(r => r.length > 4)) return ks.length + ' rakam kartı okundu. İşlem için yalnız iki sayının kartlarını alt alta dizin.';
   if (rs.length < 2) return 'İkinci sayıyı birinci sayının altına dizin.';
   const [ua, ub] = rs, a = +ua.map(k => k.id % 10).join(''), b = +ub.map(k => k.id % 10).join('');
   const nb = Math.max(ua.length, ub.length), son = String(a + b).length, ay = ub[0].m.y, uy = ua[0].m.y;
@@ -355,21 +356,50 @@ function canliUygula(isaretler, w, h, ms, disYonerge) {
 }
 const video = Object.assign(document.createElement('video'), {playsInline: true, muted: true});
 let akis = null;
+const hatirla = v => { try { v ? sessionStorage.setItem('ikiz-kaynak', v) : sessionStorage.removeItem('ikiz-kaynak'); } catch (e) { /* depolama kapalı olabilir */ } };
+/* Tek fotoğraftan okuma: kamera izni gerekmez, telefonda Claude uygulamasında da çalışır */
+async function fotoOku(dosya) {
+  const im = new Image(), adres = URL.createObjectURL(dosya);
+  try {
+    im.src = adres; await im.decode();
+    akis?.getTracks().forEach(t => t.stop()); akis = null;
+    const o = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * o), h = Math.round(im.naturalHeight * o);
+    const foto = Object.assign(document.createElement('canvas'), {width: w, height: h});
+    foto.getContext('2d').drawImage(im, 0, 0, w, h);
+    bosalt(); mesaj3 = ''; canliOlcek = 0; uyar('');
+    const n = kareIsle(foto, w, h); $('goz-ad').textContent = 'Fotoğraf';
+    if (!n) uyar('Fotoğrafta kart bulunamadı. Kartlara yaklaşın, tepeden ve net çekin; siyah karelerin çevresindeki beyaz boşluk görünsün.');
+  } catch (e) { uyar('Fotoğraf açılamadı. JPEG veya PNG bir fotoğraf seçin.'); }
+  finally { URL.revokeObjectURL(adres); }
+}
+function kareIsle(kay, w, h) {
+  gozCan.width = w; gozCan.height = h; gc.drawImage(kay, 0, 0, w, h);
+  const t0 = performance.now(), b = tekle(detektor.detect(gc.getImageData(0, 0, w, h))), ms = performance.now() - t0;
+  const r = canliUygula(b.map(m => ({id: m.id, px: m.corners})), w, h, ms);
+  ciz(gc, r.cz, r.N, r.s); ekranYenile();
+  return b.length;
+}
 async function kameraAc(id) {
   try {
     akis?.getTracks().forEach(t => t.stop());
-    akis = await navigator.mediaDevices.getUserMedia({video: {width: 1280, height: 720, ...(id ? {deviceId: {exact: id}} : {})}});
-    video.srcObject = akis; await video.play(); uyar('');
+    akis = null;
+    // Telefonda arka kamera istenir; bilgisayarda bu tercih etkisizdir
+    akis = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}, ...(id ? {deviceId: {exact: id}} : {facingMode: {ideal: 'environment'}})}});
+    hatirla('');
+    video.srcObject = akis; await video.play(); uyar(''); $('goz-ad').textContent = 'Gerçek kamera';
     const cihaz = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'), simdiki = akis.getVideoTracks()[0].getSettings().deviceId;
     $('kam-sec').replaceChildren(...cihaz.map((d, i) => Object.assign(document.createElement('option'), {value: d.deviceId, textContent: d.label || 'Kamera ' + (i + 1), selected: d.deviceId === simdiki})));
-  } catch (e) { akis = null; uyar('Kamera açılamadı. Claude içindeki sayfalar kameraya erişemez; GitHub\'dan indirdiğiniz klasörde ikiz/index.html dosyasını Chrome ile açın ve kamera iznini verin. Kamerayı başka bir program kullanıyorsa kapatın.'); }
+    $('kam-sec').hidden = cihaz.length < 2;
+  } catch (e) {
+    akis = null;
+    // Claude içinde izin verilince sayfa yenilenir; dönünce kamera sekmesi açılsın
+    if (e.name === 'NotAllowedError') hatirla('kamera');
+    uyar('Kamera burada açılamadı. İzin verdiyseniz "Kamerayı aç" düğmesine bir kez daha basın. Yine açılmazsa "Fotoğraf çek veya seç" düğmesini kullanın.');
+  }
 }
 function kameraAdim() {
   if (!akis || video.readyState < 2) return;
-  gozCan.width = video.videoWidth; gozCan.height = video.videoHeight; gc.drawImage(video, 0, 0);
-  const t0 = performance.now(), b = tekle(detektor.detect(gc.getImageData(0, 0, gozCan.width, gozCan.height))), ms = performance.now() - t0;
-  const r = canliUygula(b.map(m => ({id: m.id, px: m.corners})), gozCan.width, gozCan.height, ms);
-  ciz(gc, r.cz, r.N, r.s); ekranYenile();
+  kareIsle(video, video.videoWidth, video.videoHeight);
 }
 let pyBekle = false;
 async function pythonAdim() {
@@ -447,7 +477,9 @@ $('b-isaretci').addEventListener('click', () => { const p = parcalar.find(p => p
 $('b-don').addEventListener('click', () => { if (secili) { secili.don = (secili.don + 15) % 360; yerles(secili); } });
 $('b-sil').addEventListener('click', () => { if (secili) kaldir(secili); });
 $('b-tara').addEventListener('click', tara);
-$('b-kam').addEventListener('click', () => kameraAc($('kam-sec').value));
+$('b-kam').addEventListener('click', () => { bosalt(); kameraAc($('kam-sec').value); });
+$('b-foto').addEventListener('click', () => $('foto').click());
+$('foto').addEventListener('change', e => { const d = e.target.files[0]; e.target.value = ''; if (d) fotoOku(d); });
 $('kam-sec').addEventListener('change', e => kameraAc(e.target.value));
 
 /* bakış ve sürükleme */
@@ -501,7 +533,9 @@ function dongu(t) {
 ayarla(); $('v-h');
 Object.assign(B, BAKIS.genel);
 cizer.shadowMap.needsUpdate = true;
-const istek = new URLSearchParams(location.search).get('canli');
+let istek = new URLSearchParams(location.search).get('canli');
+try { istek ||= sessionStorage.getItem('ikiz-kaynak'); } catch (e) { /* depolama kapalı olabilir */ }
+hatirla('');
 if (istek === 'python' || istek === 'kamera') kaynakSec(istek); else duzenKur(1);
 if (document.fonts?.load) document.fonts.load('700 20px Lexend').then(() => { if (kaynak === 'sim' && sayac < 12) duzenKur(1); }).catch(() => {});
 requestAnimationFrame(dongu);
