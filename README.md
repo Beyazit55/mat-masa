@@ -23,7 +23,7 @@ Ayrıntı, eksikler ve plan: [docs/durum_raporu.md](docs/durum_raporu.md)
 
 ## Kâğıt sürümü (3D baskı ve projektör yok)
 
-**Yazdırılacak dosya: [ciktilar/BASKI_DOSYASI.pdf](ciktilar/BASKI_DOSYASI.pdf)** (16 sayfa, %100 ölçek).
+**Yazdırılacak dosya: [ciktilar/BASKI_DOSYASI.pdf](ciktilar/BASKI_DOSYASI.pdf)** (5 sayfa, %100 ölçek).
 Parçaların ayrı ayrı hâli [ciktilar/](ciktilar/README.md) klasöründedir. Kurulum:
 [docs/kagit_surumu.md](docs/kagit_surumu.md).
 
@@ -86,13 +86,11 @@ bekletin (parmak taklidi) veya sol tuşa basılı tutun (kalem taklidi).
 
 ## 1. Kartları bas
 
-```
-python kartlar_olustur.py
-```
+`ciktilar/BASKI_DOSYASI.pdf`: 5 sayfa. Ölçeği **%100** seçin, mat kâğıda basın.
+Her rakamdan 3 kart vardır; aynı rakamın kopyaları farklı işaret taşır (köşedeki
+#numara), böylece masada iki tane 8 olsa da sistem onları ayrı takip eder.
 
-`kartlar/kartlar.pdf`: 40 kart, 4 sayfa (her rakamdan 4 kopya). Ölçeği **%100**
-seçin, mat kâğıda basın. Aynı rakamın kopyaları farklı işaret taşır (köşedeki
-#numara); böylece masada iki tane 8 olsa da sistem onları ayrı takip eder.
+`kartlar/` klasöründeki büyük kartlar (40 mm işaret) projektörlü sürüm içindir.
 
 ## 2. Webcam ile deneme
 
@@ -129,7 +127,7 @@ python hafta3_demo.py --onizleme --girdi fare --gorev 3  # kart gerekmez
 | Görev | Masada | Nasıl oynanır |
 | --- | --- | --- |
 | 1. Eldeli toplama | İki satır rakam kartı | Sonuç kartını ışıklı kutuya koy; sistem basamak basamak ilerler |
-| 2. Çevre ve alan | Bir şekil kartı (`kartlar/sekiller.pdf`) | Kenarlar sırayla yanar; çevreyi, sonra alanı seçeneklerden seç |
+| 2. Çevre ve alan | Bir şekil kartı (`ciktilar/1_kesilecekler/04_sekil_kartlari.pdf`) | Kenarlar sırayla yanar; çevreyi, sonra alanı seçeneklerden seç |
 | 3. Kesir | Hiçbir şey | Parçayı seç, uygun boşluğun üzerinde beklet; 1/3 hiçbir boşluğa uymaz |
 
 Kesir altlığı kameraya görününce Görev 3 kendiliğinden kâğıt parçalarla oynanır.

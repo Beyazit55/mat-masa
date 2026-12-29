@@ -261,7 +261,7 @@ const SEKIL = {60: ['kare', [[-5, -5], [5, -5], [5, 5], [-5, 5]]], 61: ['dikdör
   62: ['dik üçgen', [[-4, 4], [12, 4], [-4, -8]]]};
 const CM = KS / 4;  // sanal masada 1 cm
 /* Kâğıt sürümünün parçaları (ölçüler mm; ayarlar.py ile aynı) */
-const KESIR = {70: '1/2', 71: '1/4', 72: '1/4', 73: '1/3'}, ALTLIK = {74: [-70, 135], 75: [70, 135]}, ISARETCI = 80;
+const KESIR = {70: '1/2', 71: '1/4', 72: '1/4', 73: '1/3'}, ALTLIK = {74: [85, -48], 75: [85, 48]}, ISARETCI = 80;
 const turBul = id => id < 40 ? 'rakam' : SEKIL[id] ? 'sekil' : KESIR[id] ? 'kesir' : ALTLIK[id] ? 'altlik' : id === ISARETCI ? 'isaretci' : null;
 /* Kâğıt işaretçinin ucu: işaretin üst kenarı yönünde 90 mm ileride */
 function isaretciUcu(ks) {
@@ -665,7 +665,8 @@ function parcaCokgeni(pr, x, y, r) {
 function altlikDonusumu(ks) {
   const a = ks.filter(k => k.tur === 'altlik').sort((p, q) => p.id - q.id); if (!a.length) return null;
   const k = a[0], [mx, my] = ALTLIK[k.id];
-  const ex = a.length === 2 ? {x: (a[1].m.x - a[0].m.x) / 140, y: (a[1].m.y - a[0].m.y) / 140}
+  const ex = a.length === 2 ? {x: (a[1].m.y - a[0].m.y) / 96, y: -(a[1].m.x - a[0].m.x) / 96}   // işaretler alt alta, 96 mm arayla
+   
     : {x: (k.k[1].x - k.k[0].x + k.k[2].x - k.k[3].x) / 60, y: (k.k[1].y - k.k[0].y + k.k[2].y - k.k[3].y) / 60};
   const m = {x: k.m.x - ex.x * mx + ex.y * my, y: k.m.y - ex.y * mx - ex.x * my}, o2 = ex.x ** 2 + ex.y ** 2;
   return {ileri: p => ({x: m.x + ex.x * p.x - ex.y * p.y, y: m.y + ex.y * p.x + ex.x * p.y}),
@@ -673,7 +674,7 @@ function altlikDonusumu(ks) {
 }
 function gorev3Kagit(ks, D, t) {
   if (!D) { yonergeKur('Kesir altlığı görünmüyor. Altlığı kameranın altına yerleştirin.'); return; }
-  const Rm = 90, u = YUVA.map(([a0, a1]) => { const a = (a0 + a1) / 2 * Math.PI / 180; return {x: 42.4 * Math.cos(a), y: 42.4 * Math.sin(a)}; });
+  const Rm = 65, u = YUVA.map(([a0, a1]) => { const a = (a0 + a1) / 2 * Math.PI / 180; return {x: 38.2 * Math.cos(a), y: 38.2 * Math.sin(a)}; });
   const gor = new Map(ks.filter(k => k.tur === 'kesir').map(k => [k.id, D.geri(k.m)])), uz = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
   for (const [i, id] of [...G3.kDolu]) if (!gor.has(id) || uz(gor.get(id), u[i]) > Rm * .35) { G3.kDolu.delete(i); G3.bitti = false; }
   for (const [id, p] of gor) {
@@ -696,7 +697,7 @@ function gorev3Kagit(ks, D, t) {
     cx.strokeStyle = dolu ? '#2fb383' : isik(.95); cx.lineWidth = dolu ? 6 : 3; cokgen(dilim(0, 0, Rm, a0, a1).map(D.ileri)); cx.stroke();
     if (!dolu && (G.duzey >= 2 || G3.ipucu)) { const q = D.ileri(u[i]); etiket(ad, q.x, q.y, 28, '#ffc93c'); }
   });
-  if (G3.bitti) { const q = D.ileri({x: 0, y: 108}); etiket('1/2 + 1/4 + 1/4 = 1', q.x, q.y, 30, '#2fb383'); }
+  if (G3.bitti) { const q = D.ileri({x: 0, y: 80}); etiket('1/2 + 1/4 + 1/4 = 1', q.x, q.y, 30, '#2fb383'); }
   yonergeKur(G3.bitti ? 'Harika! Parçalar bütünü tamamladı: 1/2 + 1/4 + 1/4 = 1.' : G3.mesaj
     || (G.duzey >= 2 ? 'Bütünü tamamlayacak kâğıt parçaları dairenin boşluklarına yerleştir.' : 'Bütünü tamamla.'));
 }
@@ -844,10 +845,10 @@ tuval.addEventListener('pointerup', e => {
   if (e.pointerType !== 'mouse') imlec = null;
 });
 tuval.addEventListener('pointerleave', () => { if (!surukle) imlec = null; });
-function bosKimlik(r) { for (let k = 0; k < 4; k++) if (!sanal.some(s => s.id === k * 10 + r)) return k * 10 + r; return null; }
+function bosKimlik(r) { for (let k = 0; k < 3; k++) if (!sanal.some(s => s.id === k * 10 + r)) return k * 10 + r; return null; }
 document.querySelectorAll('.palet [data-r]').forEach(b => b.addEventListener('click', () => {
   const id = bosKimlik(+b.dataset.r);
-  if (id === null) { uyar('Her rakamdan en fazla 4 kart var (basılı kartlar gibi).'); return; }
+  if (id === null) { uyar('Her rakamdan en fazla 3 kart var (basılı kartlar gibi).'); return; }
   const n = sanal.length; sanal.push({id, x: 160 + (n % 8) * 100, y: H - 110});
 }));
 document.querySelectorAll('#k-sekil [data-s]').forEach(b => b.addEventListener('click', () => {

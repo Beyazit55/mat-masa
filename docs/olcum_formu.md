@@ -33,9 +33,9 @@ Her tekrarda sayfayı kaldırıp yeniden koyun. Işığı telefonun lüks ölçe
 
 ## B. Rakam kartı okuma
 
-40 kartı onar onar, farklı yer ve açılarda koyun. Ekrandaki sayı kartla aynıysa doğru sayın.
+30 kartı onar onar, farklı yer ve açılarda koyun. Ekrandaki sayı kartla aynıysa doğru sayın.
 
-| Işık koşulu | Tekrar 1 (doğru / 40) | Tekrar 2 | Tekrar 3 | Ortalama (%) |
+| Işık koşulu | Tekrar 1 (doğru / 30) | Tekrar 2 | Tekrar 3 | Ortalama (%) |
 | --- | --- | --- | --- | --- |
 | Loş | | | | |
 | Sınıf | | | | |

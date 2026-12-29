@@ -8,9 +8,9 @@ Kâğıt sürümünde 3D baskı, projektör ve lehim yoktur. Kartlar ve parçala
 | --- | --- | --- |
 | Sigma profil kol, 3D baskı bağlantılar | Ters çevrilmiş koli | 06_koli_kamera_standi |
 | Mini projektör | Dizüstü ekranında canlı görüntü | – |
-| IR kalem | İşaretli kâğıt işaretçi | 05_kagit_isaretci |
+| IR kalem | İşaretli kâğıt işaretçi | 02_islem_altligi_ve_isaretci |
 | Yansıtılan kesir parçaları | Kesilen kesir seti | 03_kesir_seti |
-| Yansıtılan işlem çizgileri | Basılı işlem altlığı | 04_islem_altligi |
+| Yansıtılan işlem çizgileri | Basılı işlem altlığı | 02_islem_altligi_ve_isaretci |
 
 **Bunun bir bedeli var:** Projenin ana iddiası öğrencinin ekrana değil masaya bakmasıydı. Kâğıt sürümünde eller masada, ipucu ekrandadır. Raporda "ekransız" demeyin; projektörü "Öneriler" bölümüne yazın.
 
@@ -18,8 +18,8 @@ Kâğıt sürümünde 3D baskı, projektör ve lehim yoktur. Kartlar ve parçala
 
 | Malzeme | Miktar | Not |
 | --- | --- | --- |
-| Mat A4 kâğıt | 40 yaprak | Parlak kâğıt ışığı yansıtır, işaret okunmaz |
-| Mukavva veya 160 g karton | 8–10 A4 | Kartların arkasına yapıştırılır, kıvrılmayı önler |
+| Mat A4 kâğıt | 5 yaprak, yedekle 10 | Parlak kâğıt ışığı yansıtır, işaret okunmaz |
+| Mukavva veya 160 g karton | 5 A4 | Kartların arkasına yapıştırılır, kıvrılmayı önler |
 | Koli | 1 adet, en az 45 × 35 × 50 cm | Yükseklik kamera yüksekliğini belirler |
 | Yapıştırıcı (stick), bant | 1'er | Kâğıdı dalgalandırmasın diye sıvı yapıştırıcı kullanmayın |
 | Makas, maket bıçağı, metal cetvel | 1'er | Koliyi bir yetişkinle birlikte kesin |
@@ -28,7 +28,7 @@ Kâğıt sürümünde 3D baskı, projektör ve lehim yoktur. Kartlar ve parçala
 
 ## Kurulum
 
-1. `ciktilar/1_kesilecekler/` içindeki PDF'leri **%100 ölçekle** ("Gerçek boyut") basın. "Sayfaya sığdır" kapalı olsun.
+1. `ciktilar/BASKI_DOSYASI.pdf` dosyasını (5 sayfa) **%100 ölçekle** ("Gerçek boyut") basın. "Sayfaya sığdır" kapalı olsun.
 2. Sayfadaki 5 cm çizgisini cetvelle ölçün. 5 cm değilse ölçek yanlıştır; kesmeden önce yeniden basın.
 3. Kartları mukavvaya yapıştırıp kesik çizgilerden kesin. Siyah karenin çevresindeki beyaz boşluğu kesmeyin; kamera işareti o boşluk sayesinde bulur.
 4. Koliyi 06 numaralı sayfaya göre hazırlayın ve webcam'i deliğe oturtun. Mercek masadan yaklaşık 50 cm yukarıda olsun.
@@ -57,7 +57,7 @@ Python, koli, webcam ve 3D baskı gerekmez; basılı kâğıt ve bilgisayarın k
 1. GitHub'da **Code → Download ZIP** ile projeyi indirin ve klasöre çıkarın.
 2. `ikiz/index.html` dosyasını Chrome ile açın.
 3. **Kameradan canlı** sekmesinde **Kamerayı aç** düğmesine basın ve izin verin.
-4. Kâğıdı kameraya yüzü dönük, 50–60 cm uzakta ve düz tutun. Parmağınız siyah karelerin üstüne gelmesin. Kart, şekil, kesir seti, işaretçi ve ölçüm sayfası ikizde aynı yerde belirir.
+4. Kâğıdı kameraya yüzü dönük, 40–55 cm uzakta ve düz tutun. Parmağınız siyah karelerin üstüne gelmesin. Kart, şekil, kesir seti, işaretçi ve ölçüm sayfası ikizde aynı yerde belirir.
 
 Birden çok kartla çalışırken işlem altlığını mukavvaya yapıştırıp kameranın karşısına dik dayayın; kartları hamur yapıştırıcı veya katlanmış bantla üstüne tutturun. Böylece elleriniz boş kalır ve kartları yer değiştirebilirsiniz.
 
@@ -65,7 +65,7 @@ Birden çok kartla çalışırken işlem altlığını mukavvaya yapıştırıp 
 
 ## Ölçüm (rapor için)
 
-1. 07 numaralı ölçüm sayfasını düz bir yüzeye bantlayın.
+1. Ölçüm sayfasını (05) düz bir yüzeye bantlayın.
 2. Her ışık koşulunda üç kez çalıştırın. Her seferinde sayfayı kaldırıp yeniden koyun; yoksa üç tekrar aynı ölçümün kopyası olur.
 
 ```

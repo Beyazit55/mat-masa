@@ -81,7 +81,7 @@ Yöntem, teknolojik tasarım sürecinin adımlarıyla anlatılır. Her adımda n
 
 | Ölçüm | Nasıl | Tekrar |
 | --- | --- | --- |
-| Kart tanıma doğruluğu | 40 kartı farklı konum ve açılarda koy, kaçının doğru tanındığını say | 3 ışık koşulu × 3 tekrar |
+| Kart tanıma doğruluğu | 30 kartı farklı konum ve açılarda koy, kaçının doğru tanındığını say | 3 ışık koşulu × 3 tekrar |
 | Projeksiyon sapması | Yansıyan çerçevenin kart kenarından uzaklığını cetvelle ölç (mm) | 9 konum × 3 |
 | Kalibrasyon hatası | Yazılımın verdiği ortalama hata (piksel) | 5 kalibrasyon |
 | Gecikme | Kalem dokunuşu ile ışığın belirmesi arasını telefonun ağır çekim videosuyla ölç | 20 dokunuş |

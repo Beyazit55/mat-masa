@@ -1,7 +1,7 @@
 """3. hafta teslim ölçütü: üç görev baştan sona, görev motoruyla.
 
   Görev 1  Eldeli toplama   rakam kartları gerekir
-  Görev 2  Çevre ve alan    şekil kartı gerekir (kartlar/sekiller.pdf)
+  Görev 2  Çevre ve alan    şekil kartı gerekir (ciktilar/BASKI_DOSYASI.pdf)
   Görev 3  Kesir            kart gerekmez; parçalar masaya yansır
                             (basılı kesir altlığı konursa kâğıt parçalarla)
 

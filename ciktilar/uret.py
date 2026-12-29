@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import cv2
+import numpy as np
 from reportlab.lib.colors import Color, black, white
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -21,8 +22,8 @@ from reportlab.pdfgen import canvas
 KLASOR = Path(__file__).resolve().parent
 sys.path.insert(0, str(KLASOR.parent))
 from ayarlar import (  # noqa: E402
-    ISARETCI_ID, ISARETCI_UC_MM, KESIR_ALTLIK, KESIR_ISARET_UZAKLIK_MM, KESIR_KARTLARI, KESIR_R_MM,
-    KUCUK_ISARET_MM, OLCUM_ARALIK_MM, OLCUM_IDLERI, RAKAM_KOPYA_SAYISI, SEKIL_ISARET_CM, SEKILLER, sozluk)
+    BASKI_KART_MM, BASKI_KOPYA_SAYISI, ISARETCI_ID, ISARETCI_UC_MM, KESIR_ALTLIK, KESIR_ISARET_UZAKLIK_MM, KESIR_KARTLARI,
+    KESIR_R_MM, KUCUK_ISARET_MM, OLCUM_ARALIK_MM, OLCUM_IDLERI, SEKIL_ISARET_CM, SEKILLER, sozluk)
 
 G, Y = 210.0, 297.0
 GRI, ACIK = Color(.45, .45, .45), Color(.72, .72, .72)
@@ -79,9 +80,9 @@ class Sayfa:
         {"orta": self.c.drawCentredString, "sol": self.c.drawString, "sag": self.c.drawRightString}[hiza](
             x * mm, (Y - y) * mm, metin)
 
-    def isaret(self, kimlik, mx, my, kenar):
-        """Merkezi (mx, my) olan ArUco işareti; vektörel, her yazıcıda keskin."""
-        bit = cv2.aruco.generateImageMarker(sozluk(), kimlik, 6)
+    def isaret(self, kimlik, mx, my, kenar, don=0):
+        """Merkezi (mx, my) olan ArUco işareti; vektörel, her yazıcıda keskin. don: saat yönünde çeyrek tur."""
+        bit = np.rot90(cv2.aruco.generateImageMarker(sozluk(), kimlik, 6), -don)
         h, x0, y0 = kenar / 6, mx - kenar / 2, my - kenar / 2
         self.kutu(x0, y0, kenar, kenar, kal=0, dolgu=black)
         for r in range(6):
@@ -116,53 +117,50 @@ def dilim(x, y, r, a0, a1, n=60):
 
 def rakam_kartlari(yol):
     s = Sayfa(yol, "Rakam kartları")
-    kg, kh, kenar = 60, 66, 40
-    x0, y0 = (G - 3 * kg) / 2, 12
-    kartlar = [(k * 10 + r, r) for r in range(10) for k in range(RAKAM_KOPYA_SAYISI)]
-    for i in range(0, len(kartlar), 12):
-        for j, (kimlik, rakam) in enumerate(kartlar[i:i + 12]):
-            x, y = x0 + (j % 3) * kg, y0 + (j // 3) * kh
-            s.kutu(x, y, kg, kh, kal=.2, renk=ACIK)
-            s.isaret(kimlik, x + kg / 2, y + 5 + kenar / 2, kenar)
-            s.yazi(str(rakam), x + kg / 2, y + 61.5, 44, kalin=True)
-            s.yazi(f"#{kimlik}", x + 3, y + 63, 7, renk=GRI, hiza="sol")
-        s.alt_bilgi("Gri çizgilerden kesin, mukavvaya yapıştırın")
-        s.bitir()
+    (kg, kh), kenar = BASKI_KART_MM, KUCUK_ISARET_MM
+    x0, y0 = (G - 5 * kg) / 2, 8
+    kartlar = [(k * 10 + r, r) for r in range(10) for k in range(BASKI_KOPYA_SAYISI)]
+    for j, (kimlik, rakam) in enumerate(kartlar):
+        x, y = x0 + (j % 5) * kg, y0 + (j // 5) * kh
+        s.kutu(x, y, kg, kh, kal=.2, renk=ACIK)
+        s.isaret(kimlik, x + kg / 2, y + 4 + kenar / 2, kenar)
+        s.yazi(str(rakam), x + kg / 2, y + 43.5, 24, kalin=True)
+        s.yazi(f"#{kimlik}", x + 2, y + 43, 6, renk=GRI, hiza="sol")
+    s.alt_bilgi("Mukavvaya yapıştırın, gri çizgilerden kesin")
+    s.bitir()
     s.kaydet()
 
 
 def sekil_kartlari(yol):
+    """Üç şekil tek sayfada, gerçek ölçüde; dikdörtgen yer kazanmak için 90° döndürülür."""
     s = Sayfa(yol, "Şekil kartları")
-    for kimlik, (ad, cm) in SEKILLER.items():
-        xs, ys = [p[0] * 10 for p in cm], [p[1] * 10 for p in cm]
-        mx, my = G / 2 - (min(xs) + max(xs)) / 2, 130 - (min(ys) + max(ys)) / 2
-        s.yazi(ad.replace("i", "İ").upper(), G / 2, 28, 20, kalin=True)
-        s.yazi(f"Görev 2 · işaret #{kimlik}", G / 2, 36, 10, renk=GRI)
-        s.cokgen([(mx + x, my + y) for x, y in zip(xs, ys)], kal=.6)
-        s.isaret(kimlik, mx, my, SEKIL_ISARET_CM * 10)
-        s.alt_bilgi("Kalın çizgiden kesin, mukavvaya yapıştırın")
-        s.bitir()
+    for kimlik, mx, my, don, yx, yy in [(60, 60, 58, 0, 60, 104), (61, 146, 68, 1, 146, 124), (62, 65, 214, 0, 100, 250)]:
+        ad, cm = SEKILLER[kimlik]
+        p = [(-y, x) if don else (x, y) for x, y in cm]
+        s.cokgen([(mx + 10 * x, my + 10 * y) for x, y in p], kal=.5)
+        s.isaret(kimlik, mx, my, SEKIL_ISARET_CM * 10, don)
+        s.yazi(f"{ad} · #{kimlik}", yx, yy, 8, renk=GRI)
+    s.alt_bilgi("Mukavvaya yapıştırın, siyah çizgilerden kesin")
+    s.bitir()
     s.kaydet()
 
 
 def kesir_seti(yol):
     s = Sayfa(yol, "Kesir seti")
-    R = KESIR_R_MM
-    # 1) Altlık
-    cx, cy = G / 2, 112
-    s.yazi("KESİR ALTLIĞI · kesmeyin", G / 2, 14, 12, kalin=True)
+    R, cx, cy = KESIR_R_MM, 75, 74
+    # Altlık
+    s.kutu(7, 6, 172, 136, kal=.3, renk=GRI, kesik=(1, 1.5))
     for a0, a1, ad in [(-90, 90, "1/2"), (90, 180, "1/4"), (180, 270, "1/4")]:
         s.cokgen(dilim(cx, cy, R, a0, a1), kal=.5, renk=GRI, kesik=(3, 2))
         o = math.radians((a0 + a1) / 2)
-        s.yazi(ad, cx + 48 * math.cos(o), cy + 48 * math.sin(o) + 5, 34, kalin=True, renk=ACIK)
+        s.yazi(ad, cx + 35 * math.cos(o), cy + 35 * math.sin(o) + 4, 26, kalin=True, renk=ACIK)
     for kimlik, (x, y) in KESIR_ALTLIK.items():
         s.isaret(kimlik, cx + x, cy + y, KUCUK_ISARET_MM)
-    s.yazi("1/2 + 1/4 + 1/4 = ?", G / 2, cy + 135 - 3, 20, kalin=True)
-    s.yazi("Parçaları boşluklara yerleştir", G / 2, cy + 135 + 7, 11, renk=GRI)
-    s.alt_bilgi("İki köşe işaretinin üstünü kapatmayın")
-    s.bitir()
+    s.yazi("1/2 + 1/4", cx + 85, 68, 13, kalin=True)
+    s.yazi("+ 1/4 = ?", cx + 85, 75, 13, kalin=True)
+    s.yazi("altlık: içini kesmeyin", cx + 85, 84, 7, renk=GRI)
 
-    def parca(kimlik, ux, uy, yon):
+    def parca(kimlik, ux, uy, yon, dx, dy, boyut):
         """Ucu (ux, uy) olan dilim; yon = eksen açısı (0 sağ, 90 aşağı). 1 mm küçük basılır ki yuvaya otursun."""
         ad = KESIR_KARTLARI[kimlik]
         yari = {"1/2": 90, "1/4": 45, "1/3": 60}[ad]
@@ -170,64 +168,50 @@ def kesir_seti(yol):
         o, d = math.radians(yon), KESIR_ISARET_UZAKLIK_MM
         x, y = ux + d * math.cos(o), uy + d * math.sin(o)
         s.isaret(kimlik, x, y, KUCUK_ISARET_MM)
-        return x, y, ad
+        s.yazi(ad, x + dx, y + dy, boyut, kalin=True)
 
-    s.yazi("KESİR PARÇALARI", G / 2, 14, 12, kalin=True)
-    x, y, ad = parca(70, G / 2, 112, -90)
-    s.yazi(ad, x + 34, y + 5, 26, kalin=True)
-    for kimlik, ux in ((71, 12), (72, 108)):
-        x, y, ad = parca(kimlik, ux, 222, -45)
-        s.yazi(ad, x + 25, y + 13, 20, kalin=True)
-    s.alt_bilgi("Siyah çizgiden kesin, mukavvaya yapıştırın")
-    s.bitir()
-    s.yazi("KESİR PARÇASI · uymayan parça", G / 2, 14, 12, kalin=True)
-    x, y, ad = parca(73, G / 2, 120, -90)
-    s.yazi(ad, x + 31, y + 5, 24, kalin=True)
-    s.yazi("Bu parça hiçbir boşluğa uymaz; öğrencinin karşılaştırma yapması için setin içindedir.", G / 2, 134, 9, renk=GRI)
-    s.alt_bilgi("Siyah çizgiden kesin, mukavvaya yapıştırın")
+    parca(70, 71, 211, -90, 26, 4, 20)
+    parca(71, 137.5, 211, -45, 25, 15, 14)
+    parca(73, 63, 281, -90, 25, 4, 18)
+    parca(72, 125, 281, -45, 25, 15, 14)
+    s.alt_bilgi("Mukavvaya yapıştırın; altlığı noktalı, parçaları siyah çizgiden kesin")
     s.bitir()
     s.kaydet()
 
 
-def islem_altligi(yol):
-    s = Sayfa(yol, "İşlem altlığı")
-    kg, kh, x0, y0 = 62, 72, 12, 34
-    s.yazi("ELDELİ TOPLAMA", G / 2, 14, 13, kalin=True)
+def altlik_ve_isaretci(yol):
+    s = Sayfa(yol, "İşlem altlığı ve kâğıt işaretçi")
+    kg, kh, x0, y0 = 42, 48, 17, 30
+    s.kutu(6, 6, 142, 190, kal=.3, renk=GRI, kesik=(1, 1.5))
+    s.yazi("ELDELİ TOPLAMA", 77, 13, 11, kalin=True)
     for j, ad in enumerate(["YÜZLER", "ONLAR", "BİRLER"]):
         x = x0 + j * kg + kg / 2
-        s.yazi(ad, x, 21, 10, kalin=True)
+        s.yazi(ad, x, 19, 9, kalin=True)
         if j < 2:
             s.c.setStrokeColor(GRI)
             s.c.setLineWidth(.3 * mm)
-            s.c.circle(x * mm, (Y - 28) * mm, 4.5 * mm)
-            s.yazi("elde", x + 11, 29, 7, renk=GRI)
+            s.c.circle(x * mm, (Y - 25) * mm, 4 * mm)
+            s.yazi("elde", x + 9, 26, 6.5, renk=GRI)
     for r in range(3):
         for j in range(3):
             s.kutu(x0 + j * kg, y0 + r * kh, kg, kh, kal=.3, renk=ACIK, kesik=(2, 2) if r < 2 else None)
-    s.cizgi(x0 - 4, y0 + 2 * kh, x0 + 3 * kg + 4, y0 + 2 * kh, 1.2)
-    s.yazi("+", 8.8, y0 + 1.5 * kh + 3, 20, kalin=True)   # yazıcıların basamadığı 5 mm kenarın içinde kalsın
-    s.yazi("SONUÇ", x0 + 1.5 * kg, y0 + 3 * kh + 8, 10, kalin=True)
-    s.yazi("Kartları kutuların ortasına, düz koyun. Sonuç birler basamağından başlar.", G / 2, y0 + 3 * kh + 15, 9, renk=GRI)
-    s.alt_bilgi("Kesmeyin; mukavvaya yapıştırın")
-    s.bitir()
-    s.kaydet()
+    s.cizgi(x0 - 4, y0 + 2 * kh, x0 + 3 * kg + 2, y0 + 2 * kh, 1.1)
+    s.yazi("+", 12, y0 + 1.5 * kh + 3, 20, kalin=True)
+    s.yazi("SONUÇ", x0 + 1.5 * kg, y0 + 3 * kh + 6, 9, kalin=True)
+    s.yazi("Kartları kutuların ortasına, düz koyun. Sonuç birlerden başlar.", 77, y0 + 3 * kh + 13, 8, renk=GRI)
 
-
-def isaretci(yol):
-    s = Sayfa(yol, "Kâğıt işaretçi")
-    s.yazi("KÂĞIT İŞARETÇİ · IR kalemin yerine", G / 2, 14, 12, kalin=True)
-    for x in (62, 148):
-        my, g = 122, 21
-        uc = my - ISARETCI_UC_MM
-        s.cokgen([(x, uc), (x + 7, uc + 16), (x + 7, my - 34), (x + g, my - 22), (x + g, my + 22),
-                  (x + 12, my + 34), (x + 12, my + 150), (x - 12, my + 150), (x - 12, my + 34),
-                  (x - g, my + 22), (x - g, my - 22), (x - 7, my - 34), (x - 7, uc + 16)], kal=.5)
-        s.isaret(ISARETCI_ID, x, my, KUCUK_ISARET_MM)
-        s.yazi("uç", x, uc + 22, 8, renk=GRI)
-        s.yazi("buradan tut", x, my + 95, 9, renk=GRI)
-    s.yazi("İkisi aynıdır, biri yedek. İşareti elinizle", G / 2, 277, 8.5, renk=GRI)
-    s.yazi("kapatmayın. Aynı anda yalnız birini kullanın.", G / 2, 281.5, 8.5, renk=GRI)
-    s.alt_bilgi("Çift kat mukavvaya yapıştırıp kesin")
+    # İşaretçi: ucu, işaretin merkezinden ISARETCI_UC_MM ileride
+    x, my, g = 178, 104, 21
+    uc = my - ISARETCI_UC_MM
+    s.cokgen([(x, uc), (x + 7, uc + 16), (x + 7, my - 34), (x + g, my - 22), (x + g, my + 22),
+              (x + 12, my + 34), (x + 12, my + 150), (x - 12, my + 150), (x - 12, my + 34),
+              (x - g, my + 22), (x - g, my - 22), (x - 7, my - 34), (x - 7, uc + 16)], kal=.5)
+    s.isaret(ISARETCI_ID, x, my, KUCUK_ISARET_MM)
+    s.yazi("uç", x, uc + 22, 8, renk=GRI)
+    s.yazi("buradan tut", x, my + 95, 9, renk=GRI)
+    s.yazi("KÂĞIT İŞARETÇİ", 150, 226, 9, kalin=True, hiza="sag")
+    s.yazi("İşareti elinizle kapatmayın.", 150, 232, 8, renk=GRI, hiza="sag")
+    s.alt_bilgi("Mukavvaya yapıştırın; altlığı noktalı, işaretçiyi siyah çizgiden kesin")
     s.bitir()
     s.kaydet()
 
@@ -317,95 +301,29 @@ def olcum_sayfasi(yol):
     s.kaydet()
 
 
-# Bilgisayar kamerasıyla kullanım için gerekenler: (dosya, ad, ne yapılacak)
-BASKI = [("1_kesilecekler/01_rakam_kartlari", "Rakam kartları (40 kart)", "Mukavvaya yapıştır, gri çizgiden kes"),
-         ("1_kesilecekler/04_islem_altligi", "İşlem altlığı", "Mukavvaya yapıştır, kesme"),
-         ("1_kesilecekler/03_kesir_seti", "Kesir seti", "İlk sayfa altlık, kesme; öbür ikisini kes"),
-         ("1_kesilecekler/02_sekil_kartlari", "Kare, dikdörtgen, dik üçgen", "Kalın çizgiden kes"),
-         ("1_kesilecekler/05_kagit_isaretci", "Kâğıt işaretçi (2 adet)", "Mukavvaya yapıştır, kes"),
-         ("1_kesilecekler/07_olcum_sayfasi", "Ölçüm sayfası", "Mukavvaya yapıştır, kesme"),
-         ("2_formlar/01_olcum_kayit_formu", "Ölçüm kayıt formu", "Ölçerken elle doldur")]
+SAYFALAR = [("01_rakam_kartlari", rakam_kartlari), ("02_islem_altligi_ve_isaretci", altlik_ve_isaretci),
+            ("03_kesir_seti", kesir_seti), ("04_sekil_kartlari", sekil_kartlari), ("05_olcum_sayfasi", olcum_sayfasi),
+            ("06_koli_kamera_standi", koli_standi)]
+BASKI = 5        # bilgisayar kamerasıyla kullanım için ilk beşi yeter
 
 
-def kapak(yol, satirlar, toplam):
-    """Baskı dosyasının ilk sayfası: ayarlar, sayfa listesi, ilk deneme."""
-    s = Sayfa(yol, "Mat-Masa baskı dosyası")
-    s.yazi("Mat-Masa baskı dosyası", 15, 24, 20, kalin=True, hiza="sol")
-    s.yazi(f"{toplam} sayfa · A4 · siyah beyaz", 15, 32, 11, renk=GRI, hiza="sol")
-
-    def bolum(baslik, y):
-        s.yazi(baslik, 15, y, 13, kalin=True, hiza="sol")
-
-    def maddeler(liste, y, no=False):
-        for i, m in enumerate(liste, 1):
-            s.yazi(f"{i}." if no else "•", 17, y, 11, hiza="sol")
-            s.yazi(m, 24, y, 11, hiza="sol")
-            y += 7.5
-        return y
-
-    bolum("Yazdırma ayarları", 46)
-    y = maddeler(["Kâğıt: A4, mat. Parlak veya fotoğraf kâğıdı kullanmayın.",
-                  "Ölçek: %100 ya da \"Gerçek boyut\". \"Sayfaya sığdır\" kapalı olsun.",
-                  "Tek yüze basın. Mürekkep tasarrufu kapalı olsun; siyahlar koyu çıkmalı.",
-                  "Bu sayfanın altındaki çizgiyi cetvelle ölçün: 5 cm olmalı."], 54)
-    y += 7
-    bolum("Sayfalar", y)
-    y += 4
-    for a, b, c, kalin in [("Sayfa", "Ne", "Ne yapılacak", True)] + [(*t, False) for t in satirlar]:
-        s.kutu(15, y, 180, 9, kal=.2, renk=GRI, dolgu=Color(.93, .93, .93) if kalin else None)
-        s.yazi(a, 18, y + 6.1, 10, kalin=kalin, hiza="sol")
-        s.yazi(b, 38, y + 6.1, 10, kalin=kalin, hiza="sol")
-        s.yazi(c, 103, y + 6.1, 10, kalin=kalin, hiza="sol")
-        y += 9
-    y += 11
-    bolum("Keserken", y)
-    y = maddeler(["Siyah karenin çevresindeki beyaz boşluğu kesmeyin; kamera kareyi onunla bulur.",
-                  "Siyah karelerin üstüne yazı yazmayın, bant yapıştırmayın."], y + 8)
-    y += 7
-    bolum("İlk deneme", y)
-    maddeler(["GitHub'dan projeyi indirin, ikiz/index.html dosyasını Chrome ile açın.",
-              "\"Kameradan canlı\" ve \"Kamerayı aç\" düğmelerine basın, izin verin.",
-              "Bir rakam kartını kameraya 50–60 cm uzaktan düz tutun; ikizde belirmeli.",
-              "Altlığı kameranın karşısına dik dayayın, kartlarla 47 + 38 dizin."], y + 8, no=True)
-    s.alt_bilgi("Kısa deneme için 1–6. sayfaları basmak yeter")
-    s.bitir()
-    s.kaydet()
-
-
-SAYFALAR = [("01_rakam_kartlari", rakam_kartlari), ("02_sekil_kartlari", sekil_kartlari), ("03_kesir_seti", kesir_seti),
-            ("04_islem_altligi", islem_altligi), ("05_kagit_isaretci", isaretci), ("06_koli_kamera_standi", koli_standi),
-            ("07_olcum_sayfasi", olcum_sayfasi)]
+def birlestir(dosyalar, hedef):
+    from pypdf import PdfWriter
+    w = PdfWriter()
+    for p in dosyalar:
+        w.append(str(p))
+    w.write(str(KLASOR / hedef))
+    print(f"{hedef} ({len(w.pages)} sayfa)")
 
 
 def main():
     font_yukle()
-    for ad, f in SAYFALAR:
-        yol = KLASOR / "1_kesilecekler" / f"{ad}.pdf"
+    yollar = [KLASOR / "1_kesilecekler" / f"{ad}.pdf" for ad, _ in SAYFALAR]
+    for yol, (_, f) in zip(yollar, SAYFALAR):
         f(yol)
         print(yol.relative_to(KLASOR))
-    try:
-        from pypdf import PdfReader, PdfWriter
-    except ImportError:
-        print("Tek dosya için: pip install pypdf")
-        return
-    satirlar, n = [], 2
-    for dosya, ad, is_ in BASKI:
-        k = len(PdfReader(str(KLASOR / f"{dosya}.pdf")).pages)
-        satirlar.append((f"{n}–{n + k - 1}" if k > 1 else str(n), ad, is_))
-        n += k
-    gecici = KLASOR / "_kapak.pdf"
-    kapak(gecici, satirlar, n - 1)
-    b = PdfWriter()
-    for p in [gecici] + [KLASOR / f"{dosya}.pdf" for dosya, _, _ in BASKI]:
-        b.append(str(p))
-    b.write(str(KLASOR / "BASKI_DOSYASI.pdf"))
-    gecici.unlink()
-    print(f"BASKI_DOSYASI.pdf ({len(b.pages)} sayfa)")
-    w = PdfWriter()
-    for p in sorted((KLASOR / "1_kesilecekler").glob("*.pdf")) + sorted((KLASOR / "2_formlar").glob("*.pdf")):
-        w.append(str(p))
-    w.write(str(KLASOR / "HEPSI_TEK_DOSYA.pdf"))
-    print(f"HEPSI_TEK_DOSYA.pdf ({len(w.pages)} sayfa)")
+    birlestir(yollar[:BASKI], "BASKI_DOSYASI.pdf")
+    birlestir(yollar + sorted((KLASOR / "2_formlar").glob("*.pdf")), "HEPSI_TEK_DOSYA.pdf")
 
 
 if __name__ == "__main__":

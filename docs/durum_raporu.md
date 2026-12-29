@@ -74,6 +74,6 @@ Bu başvuruya en çok katkı verecek olandan başlayarak:
 
 - **Denendi:** Basılacak PDF'ler bilgisayarda görüntüye çevrildi, sanal olarak kesilip dizildi ve sahte kamera görüntüsü olarak programa verildi. Üç görev kartları doğru tanıdı; toplama ve kesir adımları doğru ilerledi. Ölçüm sayfasındaki 12 işaretin hepsi okundu.
 - **Denenmedi:** Gerçek yazıcı, gerçek kâğıt, gerçek webcam, gerçek ışık. Koli standı da hiç kurulmadı.
-- **Dijital ikizin söylediği:** 60° görüş açılı bir webcam'de 50 cm ve üstünde bütün kartlar okunuyor, 45 cm ve altında kenardakiler görüntüden çıkıyor. Çok loş ışıkta tanıma çöküyor. İkizin ışık modeli basittir; bunu bir tahmin sayın ve gerçek ölçümle sınayın.
+- **Dijital ikizin söylediği:** 60° görüş açılı bir webcam'de 40 cm ve üstünde bütün kartlar okunuyor, 35 cm ve altında kenardakiler görüntüden çıkıyor. Çok loş ışıkta tanıma çöküyor. İkizin ışık modeli basittir; bunu bir tahmin sayın ve gerçek ölçümle sınayın.
 
 Kaynak: [2204-A 2026–2027 çağrı metni](https://tubitak.gov.tr/sites/default/files/2026-09/Ek-1b_2204_A_cagri_metni_2026-2027_17.08.2026_onaya_sunulan_v2.pdf), [TÜBİTAK duyuruları](https://tubitak.gov.tr/tr/arama?page=980).

@@ -6,21 +6,22 @@ Kâğıt sürümü için basılacak her şey burada. Sayfaların tamamı A4'tür
 
 ## Yalnız bunu basın: BASKI_DOSYASI.pdf
 
-Bilgisayarın kendi kamerasıyla kullanım için gereken her şey, 16 sayfa. İlk sayfası yazdırma ayarlarını ve ne kesileceğini anlatır. Kısa deneme için 1–6. sayfalar yeter.
+Bilgisayarın kendi kamerasıyla kullanım için gereken her şey, **5 sayfa**. Denemek için ilk 2 sayfa yeter: kartlar ve işlem altlığı.
 
 `HEPSI_TEK_DOSYA.pdf` koli standını ve izin formlarını da içerir; şimdi gerekmez.
 
 ## 1_kesilecekler: masa için
 
-| Dosya | Sayfa | İçerik | Daha önce var mıydı? |
-| --- | --- | --- | --- |
-| 01_rakam_kartlari | 4 | 40 rakam kartı | Vardı (`kartlar/kartlar.pdf`), kesim çizgileri eklendi |
-| 02_sekil_kartlari | 3 | Kare, dikdörtgen, dik üçgen | Vardı (`kartlar/sekiller.pdf`), üçgenin kâğıttan taşan ucu düzeltildi |
-| 03_kesir_seti | 3 | Daire altlığı ve parçalar | Yeni |
-| 04_islem_altligi | 1 | Yüzler, onlar, birler | Yeni |
-| 05_kagit_isaretci | 1 | IR kalemin yerine | Yeni |
-| 06_koli_kamera_standi | 2 | Delik şablonu ve yapılış | Yeni; 3D baskı kolun yerine |
-| 07_olcum_sayfasi | 1 | `olcum.py` için | Yeni |
+| Dosya | Sayfa | İçerik |
+| --- | --- | --- |
+| 01_rakam_kartlari | 1 | 30 kart, her rakamdan 3 (39 × 45 mm) |
+| 02_islem_altligi_ve_isaretci | 1 | Toplama altlığı ve IR kalemin yerine geçen işaretçi |
+| 03_kesir_seti | 1 | Daire altlığı, 1/2, iki 1/4 ve 1/3 |
+| 04_sekil_kartlari | 1 | Kare, dikdörtgen, dik üçgen (gerçek ölçüde) |
+| 05_olcum_sayfasi | 1 | `olcum.py` için |
+| 06_koli_kamera_standi | 2 | Ayrı webcam için delik şablonu ve yapılış |
+
+**Eski, büyük baskıyla karıştırmayın.** 29 Aralık'ta parçalar küçültüldü ve yazılım yeni ölçülere göre ayarlandı. Eski kesir seti artık çalışmaz; eski rakam kartları okunur ama ikizde yanlış boyda görünür.
 
 06 yalnız ayrı webcam'i tepeye sabitlemek içindir; bilgisayar kamerasıyla gerekmez.
 

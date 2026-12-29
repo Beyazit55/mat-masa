@@ -14,11 +14,11 @@ const detektor = new AR.Detector({dictionaryName: 'ARUCO_4X4_1000', maxHammingDi
 const SEKIL = {60: ['Kare', [[-5, -5], [5, -5], [5, 5], [-5, 5]]], 61: ['Dikdörtgen', [[-6, -3], [6, -3], [6, 3], [-6, 3]]],
   62: ['Dik üçgen', [[-4, 4], [12, 4], [-4, -8]]]};
 const KESIR = {70: ['1/2', 90], 71: ['1/4', 45], 72: ['1/4', 45], 73: ['1/3', 60]};  // ad, yarım açı
-const R = 9, ISU = 4.24, ISARETCI = 80;
+const R = 6.5, ISU = 3.82, ISARETCI = 80;
 const YUVA = [[-90, 90, '1/2'], [90, 180, '1/4'], [180, 270, '1/4']];
-const ALTLIK = {74: [-7, 13.5], 75: [7, 13.5]};  // dairenin merkezine göre
-const DAIRE = [0, 11.2 - 14.85];                 // A4'ün ortasına göre dairenin merkezi
-const isaretBoyu = id => id < 40 || SEKIL[id] ? 4 : 3;
+const ALTLIK = {74: [8.5, -4.8], 75: [8.5, 4.8]};  // dairenin merkezine göre
+const DAIRE = [-1.8, 0];                         // altlığın ortasına göre dairenin merkezi
+const isaretBoyu = id => SEKIL[id] ? 4 : 3;
 
 const dilim = (r, a0, a1, n = 40) => [[0, 0], ...Array.from({length: n + 1}, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * RAD; return [r * Math.cos(a), r * Math.sin(a)]; })];
 const dortgen = (x, y, g, h) => [[x, y], [x + g, y], [x + g, y + h], [x, y + h]];
@@ -33,26 +33,26 @@ function yol(c, p, kapali = true) { c.beginPath(); p.forEach(([x, y], i) => i ? 
 
 /* Parça tanımı: hat = kesim çizgisi (işaretin veya sayfanın merkezine göre cm), isaret = [id, x, y], ciz = üstündeki baskı */
 function tanim(tur, id) {
-  if (tur === 'rakam') return {hat: dortgen(-3, -2.5, 6, 6.6), isaret: [[id, 0, 0]], ciz: c => yaz(c, String(id % 10), 0, 3.05, 1.6)};
+  if (tur === 'rakam') return {hat: dortgen(-1.95, -1.9, 3.9, 4.5), isaret: [[id, 0, 0]], ciz: c => yaz(c, String(id % 10), 0, 2.14, .85)};
   if (tur === 'sekil') return {hat: SEKIL[id][1], isaret: [[id, 0, 0]], ciz: () => {}};
   if (tur === 'kesir') {
     const [ad, y] = KESIR[id], eksen = {70: -90, 71: -45, 72: -45, 73: -90}[id];
     const d = [ISU * Math.cos(eksen * RAD), ISU * Math.sin(eksen * RAD)];
     return {hat: dilim(R - .1, eksen - y, eksen + y).map(([a, b]) => [a - d[0], b - d[1]]), isaret: [[id, 0, 0]],
-      ciz: c => yaz(c, ad, y === 45 ? 2.6 : 3.2, y === 45 ? 1.1 : .2, y === 45 ? .75 : 1)};
+      ciz: c => yaz(c, ad, y === 45 ? 2.5 : 2.6, y === 45 ? 1.3 : .2, y === 45 ? .5 : .7)};
   }
   if (tur === 'isaretci') return {hat: [[0, -9], [.7, -7.4], [.7, -3.4], [2.1, -2.2], [2.1, 2.2], [1.2, 3.4], [1.2, 15], [-1.2, 15], [-1.2, 3.4], [-2.1, 2.2], [-2.1, -2.2], [-.7, -3.4], [-.7, -7.4]],
     isaret: [[id, 0, 0]], ciz: () => {}};
   const a4 = dortgen(-10.5, -14.85, 21, 29.7);
-  if (tur === 'islem') return {altlik: true, hat: a4, isaret: [], ciz: c => {
-    ['YÜZLER', 'ONLAR', 'BİRLER'].forEach((m, j) => yaz(c, m, -6.2 + 6.2 * j, -12.9, .5));
+  if (tur === 'islem') return {altlik: true, hat: dortgen(-7.1, -9.5, 14.2, 19), isaret: [], ciz: c => {
+    ['YÜZLER', 'ONLAR', 'BİRLER'].forEach((m, j) => yaz(c, m, -3.9 + 4.2 * j, -8.3, .4));
     c.strokeStyle = '#b5b5b5'; c.lineWidth = .04;
-    for (let r = 0; r < 3; r++) for (let j = 0; j < 3; j++) c.strokeRect(-9.3 + 6.2 * j, -11.45 + 7.2 * r, 6.2, 7.2);
-    c.strokeStyle = '#111'; c.lineWidth = .12; yol(c, [[-9.7, 2.95], [9.7, 2.95]], false); c.stroke(); yaz(c, '+', -9.9, -.6, 1.2);
+    for (let r = 0; r < 3; r++) for (let j = 0; j < 3; j++) c.strokeRect(-6 + 4.2 * j, -7.1 + 4.8 * r, 4.2, 4.8);
+    c.strokeStyle = '#111'; c.lineWidth = .12; yol(c, [[-6.4, 2.5], [6.8, 2.5]], false); c.stroke(); yaz(c, '+', -6.5, .1, .9);
   }};
-  if (tur === 'kesiraltlik') return {altlik: true, hat: a4, isaret: Object.entries(ALTLIK).map(([k, [x, y]]) => [+k, x + DAIRE[0], y + DAIRE[1]]), ciz: c => {
+  if (tur === 'kesiraltlik') return {altlik: true, hat: dortgen(-8.6, -6.8, 17.2, 13.6), isaret: Object.entries(ALTLIK).map(([k, [x, y]]) => [+k, x + DAIRE[0], y + DAIRE[1]]), ciz: c => {
     c.save(); c.translate(...DAIRE); c.strokeStyle = '#777'; c.lineWidth = .05; c.setLineDash([.3, .2]);
-    YUVA.forEach(([a0, a1, ad]) => { yol(c, dilim(R, a0, a1)); c.stroke(); const o = (a0 + a1) / 2 * RAD; yaz(c, ad, 4.8 * Math.cos(o), 4.8 * Math.sin(o), 1.2, '#c4c4c4'); });
+    YUVA.forEach(([a0, a1, ad]) => { yol(c, dilim(R, a0, a1)); c.stroke(); const o = (a0 + a1) / 2 * RAD; yaz(c, ad, 3.5 * Math.cos(o), 3.5 * Math.sin(o), .9, '#c4c4c4'); });
     c.restore();
   }};
   if (tur === 'olcum') return {altlik: true, hat: a4, isaret: Array.from({length: 12}, (_, i) => [40 + i, -6 + (i % 3) * 6, -9.65 + (i / 3 | 0) * 6.2]), ciz: () => {}};
@@ -111,10 +111,10 @@ const donustur = (p, x, y) => { const c = Math.cos(p.don * RAD), s = Math.sin(p.
 function sec(p) { secili = p; $('b-don').disabled = $('b-sil').disabled = !p; }
 
 const DUZEN = {
-  1() { ekle('islem', 0, 0, 0); ekle('rakam', 4, 0, -8.6); ekle('rakam', 17, 6.2, -8.6); ekle('rakam', 3, 0, -1.4); ekle('rakam', 8, 6.2, -1.4);
-    ekle('rakam', 5, 16, 5.8); ekle('rakam', 18, 23, 5.8); ekle('rakam', 1, 16, 12.6, 8); },
+  1() { ekle('islem', 0, 0, 0); ekle('rakam', 4, .3, -5); ekle('rakam', 17, 4.5, -5); ekle('rakam', 3, .3, -.2); ekle('rakam', 8, 4.5, -.2);
+    ekle('rakam', 5, 11, 4.6); ekle('rakam', 18, 16, 4.6); ekle('rakam', 1, 11, 10, 8); },
   2() { ekle('sekil', 62, -5, 2); },
-  3() { ekle('kesiraltlik', 0, 0, 0); ekle('kesir', 70, 4.24, DAIRE[1], 90); ekle('kesir', 71, 18, -8); ekle('kesir', 72, 18, 4, 12); ekle('kesir', 73, -19, 3); },
+  3() { ekle('kesiraltlik', 0, 0, 0); ekle('kesir', 70, DAIRE[0] + ISU, DAIRE[1], 90); ekle('kesir', 71, 14, -6); ekle('kesir', 72, 14, 5, 12); ekle('kesir', 73, -16, 3); },
   4() { ekle('olcum', 0, 0, 0); }
 };
 function duzenKur(n) { bosalt(); mesaj3 = ''; DUZEN[n](); $('tarama').innerHTML = ''; }
@@ -238,22 +238,22 @@ function coz(n) {
 }
 function coz1(ks, cz) {
   const s = [...ks].sort((a, b) => a.m.y - b.m.y), rs = [];
-  for (const k of s) { const r = rs.at(-1); if (r && Math.abs(k.m.y - r.at(-1).m.y) < 2) r.push(k); else rs.push([k]); }
+  for (const k of s) { const r = rs.at(-1); if (r && Math.abs(k.m.y - r.at(-1).m.y) < 1.7) r.push(k); else rs.push([k]); }
   rs.forEach(r => r.sort((a, b) => a.m.x - b.m.x));
   if (rs.length < 2) return 'İkinci sayıyı birinci sayının altına dizin.';
   const [ua, ub] = rs, a = +ua.map(k => k.id % 10).join(''), b = +ub.map(k => k.id % 10).join('');
   const nb = Math.max(ua.length, ub.length), son = String(a + b).length, ay = ub[0].m.y, uy = ua[0].m.y;
-  const sut = [], ara = ua.length > 1 ? (ua.at(-1).m.x - ua[0].m.x) / (ua.length - 1) : ub.length > 1 ? (ub.at(-1).m.x - ub[0].m.x) / (ub.length - 1) : 6.2;
+  const sut = [], ara = ua.length > 1 ? (ua.at(-1).m.x - ua[0].m.x) / (ua.length - 1) : ub.length > 1 ? (ub.at(-1).m.x - ub[0].m.x) / (ub.length - 1) : 4.2;
   for (let c = 0; c < 4; c++) { const xs = [ua, ub].map(r => r.at(-1 - c)).filter(Boolean).map(k => k.m.x); sut[c] = xs.length ? xs.reduce((p, q) => p + q) / xs.length : sut[c - 1] - ara; }
   let elde = 0;
   for (let c = 0; c < Math.max(nb, son); c++) {
     const da = hane(a, c), db = hane(b, c), t = da + db + elde, bek = t % 10;
-    const k = ks.find(k => k.m.y > ay + 3.2 && Math.abs(k.m.x - sut[c]) < 3);
-    if (k && k.id % 10 === bek) { elde = Math.floor(t / 10); cz.push({onay: [k.m.x, k.m.y - 2.9]}); continue; }
-    const x = sut[c], hy = ay + 7.2;
-    cz.push({p: dortgen(x - 3, uy - 3.2, 6, hy - uy + 6.6), renk: SARI, kal: .14, kesik: 1}, {p: dortgen(x - 2.4, hy - 2.2, 4.8, 4.8), renk: SARI, kal: .22, dolgu: 'rgba(255,201,60,.2)'}, {yazi: '?', x, y: hy + .2, b: 2.2, renk: SARI});
-    if (elde) cz.push({yazi: '+' + elde, x, y: uy - 4.2, b: 1.5, renk: MERCAN});
-    if (t >= 10) cz.push({ok: [[x, uy - 3.6], [x - ara / 2, uy - 6.4], [x - ara, uy - 3.6]], renk: MERCAN, kal: .22});
+    const k = ks.find(k => k.m.y > ay + 2.4 && Math.abs(k.m.x - sut[c]) < 2.1);
+    if (k && k.id % 10 === bek) { elde = Math.floor(t / 10); cz.push({onay: [k.m.x, k.m.y - 2.3]}); continue; }
+    const x = sut[c], hy = ay + Math.min(8, Math.max(4.5, ay - uy));   // sonuç satırı, ilk iki satırın aralığı kadar aşağıda
+    cz.push({p: dortgen(x - 2.1, uy - 2.3, 4.2, hy - uy + 4.7), renk: SARI, kal: .14, kesik: 1}, {p: dortgen(x - 1.8, hy - 1.75, 3.6, 3.6), renk: SARI, kal: .22, dolgu: 'rgba(255,201,60,.2)'}, {yazi: '?', x, y: hy + .1, b: 1.7, renk: SARI});
+    if (elde) cz.push({yazi: '+' + elde, x, y: uy - 3.1, b: 1.2, renk: MERCAN});
+    if (t >= 10) cz.push({ok: [[x, uy - 2.7], [x - ara / 2, uy - 4.8], [x - ara, uy - 2.7]], renk: MERCAN, kal: .22});
     if (c >= nb) return 'Elde kalan ' + elde + ' en sola yazılır: sonucun başına ' + elde + ' koyun.';
     const e = elde ? ' + eldeki ' + elde : '';
     return BASAMAK[c] + ' basamağı: ' + da + ' + ' + db + e + ' = ' + t + '. ' + (t >= 10 ? 'On tanesi bir onluk olup sola geçer; sonuca ' + bek + ' koyun.' : 'Sonuca ' + bek + ' koyun.');
@@ -273,7 +273,7 @@ function coz2(k, cz) {
 function coz3(alt, ks, cz) {
   const k = alt[0], [mx, my] = ALTLIK[k.id];              // altlığın eksenleri: iki işaret varsa ikisinden
   let ex = {x: (k.k[1].x - k.k[0].x) / 3, y: (k.k[1].y - k.k[0].y) / 3};
-  if (alt.length === 2) { const [a, b] = alt[0].id === 74 ? alt : [alt[1], alt[0]]; ex = {x: (b.m.x - a.m.x) / 14, y: (b.m.y - a.m.y) / 14}; }
+  if (alt.length === 2) { const [a, b] = alt[0].id === 74 ? alt : [alt[1], alt[0]]; ex = {x: (b.m.y - a.m.y) / 9.6, y: -(b.m.x - a.m.x) / 9.6}; }   // işaretler alt alta, 9,6 cm arayla
   const ey = {x: -ex.y, y: ex.x}, m = {x: k.m.x - ex.x * mx - ey.x * my, y: k.m.y - ex.y * mx - ey.y * my}, o2 = ex.x ** 2 + ex.y ** 2;
   const M = ([x, y]) => [m.x + ex.x * x + ey.x * y, m.y + ex.y * x + ey.y * y];
   const yer = YUVA.map(([a0, a1]) => { const a = (a0 + a1) / 2 * RAD; return [ISU * Math.cos(a), ISU * Math.sin(a)]; }), dolu = new Set();
@@ -285,8 +285,8 @@ function coz3(alt, ks, cz) {
     if (ad !== YUVA[i][2]) uyari = ad === '1/3' ? '1/3 parçası bu bütünün hiçbir boşluğuna uymuyor. Başka bir parça seç.' : ad + ' parçası bu boşluğa uymuyor. Boşluk ' + YUVA[i][2] + ' büyüklüğünde.';
     else if (u[i] < R * .25) dolu.add(i); else uyari = 'Doğru boşluk. Parçayı kenarlarına tam oturt.';
   }
-  YUVA.forEach(([a0, a1, ad], i) => { cz.push({p: dilim(R, a0, a1).map(M), renk: dolu.has(i) ? YESIL : SARI, kal: dolu.has(i) ? .3 : .16}); if (!dolu.has(i)) { const [x, y] = M(yer[i]); cz.push({yazi: ad, x, y, b: 1.8, renk: SARI}); } });
-  if (dolu.size === 3) { const [x, y] = M([0, R + 1.6]); cz.push({yazi: '1/2 + 1/4 + 1/4 = 1', x, y, b: 1.6, renk: YESIL}); return 'Harika! Parçalar bütünü tamamladı: 1/2 + 1/4 + 1/4 = 1.'; }
+  YUVA.forEach(([a0, a1, ad], i) => { cz.push({p: dilim(R, a0, a1).map(M), renk: dolu.has(i) ? YESIL : SARI, kal: dolu.has(i) ? .3 : .16}); if (!dolu.has(i)) { const [x, y] = M(yer[i]); cz.push({yazi: ad, x, y, b: 1.4, renk: SARI}); } });
+  if (dolu.size === 3) { const [x, y] = M([0, R + 1.4]); cz.push({yazi: '1/2 + 1/4 + 1/4 = 1', x, y, b: 1.3, renk: YESIL}); return 'Harika! Parçalar bütünü tamamladı: 1/2 + 1/4 + 1/4 = 1.'; }
   return uyari || 'Bütünü tamamlayacak parçaları boşluklara yerleştir. (' + dolu.size + ' / 3)';
 }
 
@@ -433,7 +433,7 @@ function ayarla() {
     q.forEach((a, i) => { const b = q[(i + 1) % 4]; v.push(a.x, .3, a.y, b.x, .3, b.y, A.k, A.h, 0, a.x, .3, a.y); });
     const g = Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y), g2 = Math.hypot(q[2].x - q[3].x, q[2].y - q[3].y), d = Math.abs(q[3].y - q[0].y);
     const sig = [[-10.5, -14.85], [10.5, -14.85], [10.5, 14.85], [-10.5, 14.85]].every(([x, y]) => { const r = new T.Vector3(x, 0, y).project(gozKam); return Math.abs(r.x) <= 1 && Math.abs(r.y) <= 1; });
-    $('o-alan').textContent = 'Görülen alan yaklaşık ' + Math.round((g + g2) / 2) + ' × ' + Math.round(d) + ' cm. ' + (sig ? 'Ortadaki A4 altlık tam sığıyor.' : 'Ortadaki A4 altlık sığmıyor; kamerayı yükseltin.');
+    $('o-alan').textContent = 'Görülen alan yaklaşık ' + Math.round((g + g2) / 2) + ' × ' + Math.round(d) + ' cm. ' + (sig ? 'Ortaya konan A4 kâğıt tam sığıyor.' : 'Ortaya konan A4 kâğıt sığmıyor; kamerayı yükseltin.');
   }
   alanCizgi.geometry.dispose(); alanCizgi.geometry = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(v, 3));
 }
@@ -442,7 +442,7 @@ $('b-sifir').addEventListener('click', () => { Object.entries({'s-h': 50, 's-e':
 document.querySelectorAll('[data-kur]').forEach(b => b.addEventListener('click', () => { kurulum = b.dataset.kur; document.querySelectorAll('[data-kur]').forEach(q => q.setAttribute('aria-pressed', q === b)); ayarla(); }));
 document.querySelectorAll('[data-kaynak]').forEach(b => b.addEventListener('click', () => kaynakSec(b.dataset.kaynak)));
 document.querySelectorAll('[data-duzen]').forEach(b => b.addEventListener('click', () => duzenKur(+b.dataset.duzen)));
-for (let r = 0; r < 10; r++) { const b = document.createElement('button'); b.textContent = r; b.setAttribute('aria-label', r + ' kartı ekle'); b.addEventListener('click', () => { const id = [0, 1, 2, 3].map(k => k * 10 + r).find(i => !parcalar.some(p => p.tur === 'rakam' && p.id === i)); if (id === undefined) return uyar('Her rakamdan 4 kart basılıyor; hepsi masada.'); uyar(''); sec(ekle('rakam', id, 16 + (sayac % 2) * 7, 12)); }); $('rakamlar').append(b); }
+for (let r = 0; r < 10; r++) { const b = document.createElement('button'); b.textContent = r; b.setAttribute('aria-label', r + ' kartı ekle'); b.addEventListener('click', () => { const id = [0, 1, 2].map(k => k * 10 + r).find(i => !parcalar.some(p => p.tur === 'rakam' && p.id === i)); if (id === undefined) return uyar('Her rakamdan 3 kart basılıyor; hepsi masada.'); uyar(''); sec(ekle('rakam', id, 16 + (sayac % 2) * 7, 12)); }); $('rakamlar').append(b); }
 $('b-isaretci').addEventListener('click', () => { const p = parcalar.find(p => p.tur === 'isaretci'); sec(p || ekle('isaretci', ISARETCI, -15, 8)); });
 $('b-don').addEventListener('click', () => { if (secili) { secili.don = (secili.don + 15) % 360; yerles(secili); } });
 $('b-sil').addEventListener('click', () => { if (secili) kaldir(secili); });
